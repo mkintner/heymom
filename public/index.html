@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HeyMom.me — Talk and share screens with Mom, right in the browser</title>
+  <meta name="description" content="Read Mom a six-digit code, then talk and take turns sharing screens in a desktop browser. Free, nothing to install, no accounts.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://heymom.me/">
+  <meta name="theme-color" content="#fff9f3">
+  <meta name="color-scheme" content="light">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="HeyMom.me">
+  <meta property="og:url" content="https://heymom.me/">
+  <meta property="og:title" content="HeyMom.me — Help Mom from wherever you are">
+  <meta property="og:description" content="One six-digit code. Talk and take turns sharing screens in the browser. Nothing to install.">
+  <meta property="og:image" content="https://heymom.me/assets/social/og-1200x630.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="HeyMom.me — Help Mom from wherever you are. A mother and her adult son smiling as they talk on their laptops.">
+  <meta property="og:locale" content="en_US">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="HeyMom.me — Help Mom from wherever you are">
+  <meta name="twitter:description" content="One six-digit code. Talk and take turns sharing screens in the browser. Nothing to install.">
+  <meta name="twitter:image" content="https://heymom.me/assets/social/og-1200x630.jpg">
+  <meta name="twitter:image:alt" content="HeyMom.me — Help Mom from wherever you are. A mother and her adult son smiling as they talk on their laptops.">
+
+  <link rel="icon" href="/assets/icons/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
+  <link rel="manifest" href="/assets/icons/site.webmanifest">
+
+  <link rel="preload" href="/assets/fonts/atkinson-hyperlegible-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/fraunces-600.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/site.css?v=0.2.1">
+  <link rel="stylesheet" href="/call.css?v=0.2.1">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "HeyMom.me",
+    "url": "https://heymom.me/",
+    "applicationCategory": "CommunicationApplication",
+    "operatingSystem": "Any desktop web browser",
+    "description": "Browser calls with two-way voice and turn-taking screen sharing, joined with a six-digit code.",
+    "softwareVersion": "0.2.1"
+  }
+  </script>
+  <script type="module" src="/call.js?v=0.2.1"></script>
+</head>
+<body data-view="landing">
+  <a class="skip-link" href="#call-app">Skip to start or join a call</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="/" aria-label="HeyMom.me home">
+        <svg width="42" height="42" viewBox="0 0 48 48" aria-hidden="true">
+          <path fill="currentColor" d="M24 44C-16 19 8 -5 24 10C40 -5 64 19 24 44"/>
+          <path fill="white" d="M14 16q0-2 5-2l3 6-3 3q2 4 7 6l3-3 6 3q0 5-4 5Q17 32 14 16"/>
+        </svg>
+        <span>Hey<b>Mom</b>.me</span>
+      </a>
+      <nav aria-label="Main">
+        <ul class="nav-list">
+          <li><a href="#how-it-works">How it works</a></li>
+          <li><a href="#privacy">Privacy</a></li>
+          <li><a href="#questions">Questions</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="landing">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <h1 id="hero-title">Hey, <span>Mom!<svg aria-hidden="true" viewBox="0 0 300 24"><path d="M5 20Q118 -6 294 12Q139 8 61 21"/></svg></span></h1>
+          <p class="lede">Let’s figure it out together.</p>
+          <p class="intro">Talk, see each other, and share a screen from your computer. Free, with no sign-up or download.</p>
+
+          <section id="call-app" class="call-app" aria-labelledby="call-app-title" tabindex="-1">
+            <h2 id="call-app-title" class="visually-hidden">Start or join a call</h2>
+
+            <div class="entry entry-start">
+              <button type="button" id="start-call" class="btn btn-primary" data-action="start-call">
+                <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="2" y="5" width="13" height="14" rx="3"/><path d="M15 10l7-4v12l-7-4"/></svg>
+                Start a call
+              </button>
+            </div>
+
+            <div class="entry-divider" aria-hidden="true"><span>or</span></div>
+
+            <form id="join-form" class="entry entry-join" method="post" novalidate>
+              <label for="join-code" class="join-label">Have a code? Enter it here</label>
+              <div class="join-row">
+                <input id="join-code" name="code" type="text" inputmode="numeric" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="123 456" aria-describedby="join-help join-error">
+                <button type="submit" id="join-submit" class="btn btn-secondary">Join call</button>
+              </div>
+              <p id="join-help" class="entry-note">Include any zeros at the start. Spaces are fine.</p>
+              <p id="join-error" class="join-error" role="alert" aria-live="assertive" hidden></p>
+            </form>
+
+            <noscript>
+              <p class="noscript">HeyMom.me needs JavaScript turned on to start or join a call.</p>
+            </noscript>
+          </section>
+        </div>
+
+        <figure class="album" aria-label="A mother and son smiling at each other on a laptop call">
+          <div class="print mom">
+            <div class="photo"><img src="/assets/hero/hero-desktop-1200.jpg" srcset="/assets/hero/hero-desktop-800.webp 800w, /assets/hero/hero-desktop-1200.webp 1200w, /assets/hero/hero-desktop-1600.webp 1600w, /assets/hero/hero-desktop-2400.webp 2400w" sizes="(min-width: 920px) min(52vw, 690px), 90vw" alt="Mom laughing at her kitchen table" fetchpriority="high"></div>
+          </div>
+          <div class="print son">
+            <div class="photo"><img src="/assets/hero/hero-desktop-1200.jpg" srcset="/assets/hero/hero-desktop-800.webp 800w, /assets/hero/hero-desktop-1200.webp 1200w, /assets/hero/hero-desktop-1600.webp 1600w, /assets/hero/hero-desktop-2400.webp 2400w" sizes="(min-width: 920px) min(52vw, 690px), 90vw" alt="Her son smiling back from his desk"></div>
+          </div>
+          <svg class="doodles" viewBox="0 0 600 500" aria-hidden="true">
+            <path class="thread" d="M180 66C282 -7 333 155 388 64C434 -12 339 -10 334 44C307 -34 216 54 361 93Q401 104 487 94"/>
+            <path stroke="#e84c76" stroke-width="7" stroke-linecap="round" d="M29 73L10 56M51 56L42 26M76 49L80 33M566 106L586 88M545 91L550 72M576 130L598 126"/>
+            <path fill="#ffb831" d="M534 435q1 32 32 33-32 2-32 34-3-32-33-34 30-2 33-33M572 429q1 15 16 16-15 2-16 17-2-15-17-17 15-1 17-16"/>
+          </svg>
+          <button class="love" type="button" popovertarget="note" aria-label="Open a little note for Mom">
+            <svg aria-hidden="true" viewBox="0 0 100 94"><path d="M50 86C-36 35 22 -17 50 18C78 -17 136 35 50 86Z" fill="#ee466d" stroke="white" stroke-width="6"/><path d="M20 32Q22 23 31 22" stroke="#ffabb9" fill="none" stroke-width="6" stroke-linecap="round"/></svg>
+            <span>For Mom</span>
+          </button>
+          <div id="note" popover>
+            <button type="button" popovertarget="note" popovertargetaction="hide" aria-label="Close note">×</button>
+            <span aria-hidden="true">♥</span>
+            <h2>Dear Mom,</h2>
+            <p>Remember how many times you held my hand and showed me how?</p>
+            <p>Now it’s my turn. Even from miles away.</p>
+            <strong>Love you, Mom.</strong>
+          </div>
+        </figure>
+      </div>
+      <svg class="landscape" viewBox="0 0 1440 210" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        <defs>
+          <g id="house">
+            <path fill="#fffbeb" d="M0 0v-31l22-20 22 20V0z"/>
+            <path fill="#d86772" d="M-6-28l28-28 28 28h-8L22-47 2-28zM32-42v-11h6v16"/>
+            <path fill="#965586" d="M17 0v-17h10V0"/>
+            <circle cy="-28" cx="22" r="5" fill="#ffb449"/>
+          </g>
+          <g id="tree">
+            <path d="M0 0v-60" stroke="#6a536f" stroke-width="4"/>
+            <ellipse cy="-49" rx="14" ry="38" fill="currentColor"/>
+          </g>
+          <g id="daisy">
+            <path d="M0 70Q8 27 0 0M3 46Q-23 41-19 26Q-2 29 3 46M3 56Q7 33 26 36Q24 50 3 56" fill="#507f70" stroke="#507f70" stroke-width="3"/>
+            <g class="petals" fill="currentColor">
+              <ellipse ry="22" rx="7"/><ellipse ry="22" rx="7" transform="rotate(45)"/>
+              <ellipse ry="22" rx="7" transform="rotate(90)"/><ellipse ry="22" rx="7" transform="rotate(135)"/>
+              <circle r="8" fill="#ffb337"/>
+            </g>
+          </g>
+          <g id="garden">
+            <use href="#daisy" transform="translate(18 171) rotate(-16) scale(.83)" color="#ff91ac"/>
+            <use href="#daisy" transform="translate(72 126) rotate(-12) scale(1.38)" color="#fff"/>
+            <use href="#daisy" transform="translate(126 166) rotate(12)" color="#ff6582"/>
+            <use href="#daisy" transform="translate(164 151) rotate(18) scale(.58)" color="#ffcf56"/>
+            <use href="#daisy" transform="translate(205 185) rotate(-6) scale(.72)" color="white"/>
+          </g>
+        </defs>
+        <path fill="#e6dafa" d="M0 44Q260 196 548 130T990 117Q1200 130 1440 2V210H0"/>
+        <path fill="#c6b7e6" d="M0 160Q170 65 381 144T839 147Q1010 96 1440 162V210H0"/>
+        <g transform="translate(293 5) scale(.84)">
+          <use href="#tree" x="1245" y="128" color="#779888"/>
+          <use href="#tree" transform="translate(1219 134) scale(.66)" color="#98b6a1"/>
+          <use href="#house" x="1270" y="121"/>
+          <use href="#tree" transform="translate(1340 118) scale(.76)" color="#639585"/>
+        </g>
+        <path fill="#b2cfa9" d="M0 93Q142 66 350 162T924 184Q1200 92 1440 104V210H0"/>
+        <path fill="#86b69a" d="M0 132Q170 106 383 210H0M925 210Q1250 198 1440 110V210"/>
+        <use href="#garden"/>
+        <use href="#garden" transform="translate(1440 12) scale(-1 1)"/>
+        <path fill="#fffdf8" d="M0 192Q175 225 436 189T980 190T1440 188V211H0"/>
+      </svg>
+    </section>
+
+    <section id="how-it-works" class="section steps-section" aria-labelledby="how-title">
+      <div class="wrap">
+        <h2 id="how-title">How it works, step by step</h2>
+        <ol class="steps">
+          <li>
+            <h3>Son or daughter, start a call</h3>
+            <p>Click <strong>Start a call</strong>. Read the six numbers on your screen to Mom over the phone. Keep this page open.</p>
+          </li>
+          <li>
+            <h3>Mom, enter the numbers</h3>
+            <p>On your computer, go to <strong>HeyMom.me</strong>. Type the six numbers and click <strong>Join call</strong>.</p>
+            <p><strong>Son or daughter,</strong> click <strong>Connect</strong> when Mom is waiting.</p>
+          </li>
+          <li>
+            <h3>Now say hello!</h3>
+            <p><strong>Both of you,</strong> click <strong>Enable microphone</strong>. If your browser asks, click <strong>Allow</strong>.</p>
+            <p>Want to see each other? Each of you can click <strong>Turn camera on</strong> and allow the camera.</p>
+          </li>
+        </ol>
+        <p>Need help finding a setting or reading a message? Click <strong>Share screen</strong> to look together.</p>
+        <p class="steps-cta">
+          <button type="button" id="start-call-secondary" class="btn btn-primary" data-action="start-call">Start a call</button>
+        </p>
+      </div>
+    </section>
+
+    <section id="privacy" class="section privacy-section" aria-labelledby="privacy-title">
+      <div class="wrap privacy-inner">
+        <h2 id="privacy-title">Your privacy</h2>
+        <ul class="privacy-list">
+          <li><strong>Just the two of you.</strong> Each call allows two people, no more.</li>
+          <li><strong>Short-lived codes.</strong> Each code expires quickly and works for one call. The person who started the call clicks <strong>Connect</strong> before anyone joins.</li>
+          <li><strong>You choose what to share.</strong> Your camera starts off. Only you can start sharing your screen, and you can stop at any time.</li>
+          <li><strong>No recording.</strong> HeyMom.me doesn’t record your calls.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="questions" class="section faq-section" aria-labelledby="faq-title">
+      <div class="wrap faq-inner">
+        <h2 id="faq-title">Questions</h2>
+        <details>
+          <summary>Is it free?</summary>
+          <p>Yes. HeyMom.me is free to use in a desktop web browser.</p>
+        </details>
+        <details>
+          <summary>Does Mom need to install anything or make an account?</summary>
+          <p>No. There’s no app and no account. She goes to HeyMom.me on her computer and types the six numbers you read to her.</p>
+        </details>
+        <details>
+          <summary>How do we see each other?</summary>
+          <p>Once you’re connected, each person can click <strong>Turn camera on</strong> and allow camera access if the browser asks. Click <strong>Turn camera off</strong> whenever you like.</p>
+        </details>
+        <details>
+          <summary>The browser asked about my microphone or screen. What do I click?</summary>
+          <p>Click <strong>Allow</strong> for the microphone so you can hear each other. When you share your screen, your browser asks which screen, window or tab to show. Pick one and click <strong>Share</strong>. If you blocked the microphone by mistake, HeyMom.me shows you how to turn it back on.</p>
+        </details>
+        <details>
+          <summary>How do I stop sharing or leave the call?</summary>
+          <p>Click <strong>Stop sharing</strong> at any time. Your browser’s own stop button works too. To leave, click <strong>End call</strong>. Your microphone, camera and screen are turned off when the call ends.</p>
+        </details>
+        <details>
+          <summary>Can I control her computer?</summary>
+          <p>No. The person sharing stays in control. You can take turns showing each other what to click.</p>
+        </details>
+        <details>
+          <summary>Does it work on a phone or tablet?</summary>
+          <p>This first version is made for computers, using current Chrome, Edge, Firefox or Safari.</p>
+        </details>
+        <details>
+          <summary>What if the code doesn’t work?</summary>
+          <p>Check all six numbers, including zeros at the start. Codes expire quickly and work for one call, so if it still doesn’t work, ask the other person to click <strong>Start a call</strong> again and read you the new code.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <div id="call-root" hidden></div>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div>
+        <p>HeyMom.me is made by <a href="https://cnerd.ai/">CNERD.ai</a>, the developers of <a href="https://heyshow.me/">HeyShow.me</a>.</p>
+        <p class="source"><a href="https://github.com/mkintner/heymom">Open-source HeyMom.me on GitHub</a> · Host your own copy for free.</p
+      </div>
+      <p class="version">Desktop web v0.2.1</p>
+    </div>
+  </footer>
+</body>
+</html>

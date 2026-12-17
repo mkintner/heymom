@@ -1,0 +1,28 @@
+name: heymom
+
+services:
+  app:
+    image: ${HEYMOM_IMAGE:?Set the verified local image tag}
+    pull_policy: never
+    init: true
+    restart: unless-stopped
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      TRUST_CF_CONNECTING_IP: ${TRUST_CF_CONNECTING_IP:-0}
+      TRUSTED_PROXY_IP: ${TRUSTED_PROXY_IP:-}
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:?Set the canonical origin}
+      STUN_URLS: ${STUN_URLS:-}
+      TURN_URLS: ${TURN_URLS:-}
+      TURN_SECRET: ${TURN_SECRET:-}
+      TURN_TTL_SECONDS: ${TURN_TTL_SECONDS:-600}
+    ports:
+      - "127.0.0.1:${HEYMOM_BIND_PORT:-43217}:8080"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/healthz').then(async (r) => { if (!r.ok || (await r.json()).version !== process.env.RELEASE_VERSION) process.exit(1) }).catch(() => process.exit(1))"]
+      interval: 10s
+      timeout: 3s
+      retries: 3

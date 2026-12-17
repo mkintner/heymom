@@ -1,0 +1,5 @@
+{$DOMAIN} {
+    reverse_proxy app:8080 {
+        header_up CF-Connecting-IP {remote_host}
+    }
+}
