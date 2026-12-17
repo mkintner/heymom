@@ -238,3 +238,18 @@
 @media (max-height: 720px) {
   .call-stage { height: 51dvh; }
 }
+
+@media (max-width: 44rem) {
+  .call-active h1 { padding-right: 0; font-size: 1.8rem; }
+  .call-active:has(.call-expand:not([hidden])) h1 { padding-right: 7.5rem; }
+  .call-active .call-expand { font-size: 1rem; }
+  .call-panel .call-toolbar { gap: .5rem; }
+  .call-panel .call-toolbar button { flex: 1 1 42%; padding: .4rem; font-size: 1.04rem; }
+  .call-stage .call-cameras { flex-direction: column; }
+  .call-stage .call-cameras video { width: 100%; height: 0; }
+  .call-stage:has(.call-screen:not([hidden])) { flex-direction: column-reverse; }
+  .call-stage:has(.call-screen:not([hidden])) .call-cameras { flex-direction: row; flex: 0 1 28%; min-height: 0; }
+  .call-stage:has(.call-screen:not([hidden])) .call-cameras video { height: 100%; width: 0; }
+  .call-stage .call-screen { width: 100%; min-height: 0; height: 0; }
+  .call-chat { width: 100%; }
+}

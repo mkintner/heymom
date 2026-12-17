@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>HeyMom.me — Talk and share screens with Mom, right in the browser</title>
-  <meta name="description" content="Read Mom a six-digit code, then talk and take turns sharing screens in a desktop browser. Free, nothing to install, no accounts.">
+  <meta name="description" content="Read Mom a six-digit code, then talk and take turns sharing screens in your browser. Free, nothing to install, no accounts.">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://heymom.me/">
-  <meta name="theme-color" content="#fff9f3">
+  <meta name="theme-color" content="#fff8f2">
   <meta name="color-scheme" content="light">
   <meta name="referrer" content="strict-origin-when-cross-origin">
 
@@ -28,14 +28,17 @@
   <meta name="twitter:image:alt" content="HeyMom.me — Help Mom from wherever you are. A mother and her adult son smiling as they talk on their laptops.">
 
   <link rel="icon" href="/assets/icons/favicon.ico" sizes="48x48">
-  <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
-  <link rel="manifest" href="/assets/icons/site.webmanifest">
+  <link rel="icon" href="/assets/icons/phone-heart.svg" type="image/svg+xml">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="HeyMom">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/phone-heart-180.png">
+  <link rel="manifest" href="/assets/icons/site.webmanifest?v=0.3.2">
 
   <link rel="preload" href="/assets/fonts/atkinson-hyperlegible-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/fraunces-600.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/site.css?v=0.3.1">
-  <link rel="stylesheet" href="/call.css?v=0.3.1">
+  <link rel="stylesheet" href="/site.css?v=0.3.2">
+  <link rel="stylesheet" href="/call.css?v=0.3.2">
 
   <script type="application/ld+json">
   {
@@ -44,12 +47,13 @@
     "name": "HeyMom.me",
     "url": "https://heymom.me/",
     "applicationCategory": "CommunicationApplication",
-    "operatingSystem": "Any desktop web browser",
+    "operatingSystem": "iOS, Android, Windows, macOS, Linux",
     "description": "Browser calls with two-way voice and turn-taking screen sharing, joined with a six-digit code.",
-    "softwareVersion": "0.3.1"
+    "softwareVersion": "0.3.2"
   }
   </script>
-  <script type="module" src="/call.js?v=0.3.1"></script>
+  <script type="module" src="/install.js?v=0.3.2"></script>
+  <script type="module" src="/call.js?v=0.3.2"></script>
 </head>
 <body data-view="landing">
   <a class="skip-link" href="#call-app">Skip to start or join a call</a>
@@ -79,7 +83,7 @@
         <div class="hero-copy">
           <h1 id="hero-title">Hey, <span>Mom!<svg aria-hidden="true" viewBox="0 0 300 24"><path d="M5 20Q118 -6 294 12Q139 8 61 21"/></svg></span></h1>
           <p class="lede">Let’s figure it out together.</p>
-          <p class="intro">Talk, see each other, and share a screen from your computer. Free, with no sign-up or download.</p>
+          <p class="intro">Talk and see each other on your phone or computer. Free, with no sign-up or download required.</p>
 
           <section id="call-app" class="call-app" aria-labelledby="call-app-title" tabindex="-1">
             <h2 id="call-app-title" class="visually-hidden">Start or join a call</h2>
@@ -107,6 +111,10 @@
               <p class="noscript">HeyMom.me needs JavaScript turned on to start or join a call.</p>
             </noscript>
           </section>
+          <button type="button" class="install-link" id="install" aria-haspopup="dialog" hidden>
+            <img src="/assets/icons/phone-heart-180.png" width="36" height="36" alt="">
+            Install on my phone
+          </button>
         </div>
 
         <figure class="album" aria-label="A mother and son smiling at each other on a laptop call">
@@ -189,7 +197,7 @@
           </li>
           <li>
             <h3>Mom, enter the numbers</h3>
-            <p>On your computer, go to <strong>HeyMom.me</strong>. Type the six numbers and click <strong>Join call</strong>.</p>
+            <p>On your phone or computer, go to <strong>HeyMom.me</strong>. Type the six numbers and click <strong>Join call</strong>.</p>
             <p><strong>Son or daughter,</strong> click <strong>Connect</strong> when Mom is waiting.</p>
           </li>
           <li>
@@ -198,7 +206,7 @@
             <p>Want to see each other? Each of you can click <strong>Turn camera on</strong> and allow the camera.</p>
           </li>
         </ol>
-        <p>Need help finding a setting or reading a message? Click <strong>Share screen</strong> to look together.</p>
+        <p>Need help finding a setting or reading a message? On a computer, click <strong>Share screen</strong> to look together.</p>
         <p class="steps-cta">
           <button type="button" id="start-call-secondary" class="btn btn-primary" data-action="start-call">Start a call</button>
         </p>
@@ -222,11 +230,11 @@
         <h2 id="faq-title">Questions</h2>
         <details>
           <summary>Is it free?</summary>
-          <p>Yes. HeyMom.me is free to use in a desktop web browser.</p>
+          <p>Yes. Calls and the Home Screen app are free.</p>
         </details>
         <details>
           <summary>Does Mom need to install anything or make an account?</summary>
-          <p>No. There’s no app and no account. She goes to HeyMom.me on her computer and types the six numbers you read to her.</p>
+          <p>No. She can open HeyMom.me and type the six numbers. Adding it to her Home Screen is optional.</p>
         </details>
         <details>
           <summary>How do we see each other?</summary>
@@ -246,7 +254,7 @@
         </details>
         <details>
           <summary>Does it work on a phone or tablet?</summary>
-          <p>This first version is made for computers, using current Chrome, Edge, Firefox or Safari.</p>
+          <p>Use Safari on iPhone or Chrome on Android for voice and video. Keep the call open and your screen awake. You can watch someone else’s shared screen. To show your own screen, use a computer.</p>
         </details>
         <details>
           <summary>What if the code doesn’t work?</summary>
@@ -256,16 +264,44 @@
     </section>
   </main>
 
+  <dialog id="install-guide" aria-labelledby="install-title">
+    <form method="dialog"><button aria-label="Close installation instructions" class="close-guide">×</button></form>
+    <img class="app-icon" src="/assets/icons/phone-heart-180.png" width="66" height="66" alt="">
+    <h2 id="install-title">Put HeyMom on your Home Screen</h2>
+    <div id="phone-transfer" hidden>
+      <img id="phone-qr" width="145" height="145" alt="QR code for HeyMom.me" hidden>
+      <p>Open <strong id="install-host">HeyMom.me</strong> on your phone<span id="scan-tip" hidden> or scan this code with your phone’s camera</span>. Tap <strong>Install on my phone</strong> there.</p>
+    </div>
+    <section id="iphone-guide">
+      <h3>iPhone or iPad</h3>
+      <ol>
+        <li>In Safari, tap <strong>Share</strong> (the square with an up arrow). You may need to tap <strong>…</strong> first.</li>
+        <li>Scroll down and tap <strong>Add to Home Screen</strong>.</li>
+        <li>Turn on <strong>Open as Web App</strong> if shown, then tap <strong>Add</strong>.</li>
+      </ol>
+    </section>
+    <section id="android-guide">
+      <h3>Android</h3>
+      <button id="native-install" class="btn btn-primary" type="button" hidden>Install HeyMom</button>
+      <ol>
+        <li>In Chrome, tap the three dots <strong>⋮</strong>.</li>
+        <li>Tap <strong>Add to Home screen</strong> or <strong>Install and create shortcut</strong>, then <strong>Install</strong>.</li>
+      </ol>
+    </section>
+    <p class="entry-note">Tap the heart to call next time. You’ll need an internet connection.</p>
+    <form method="dialog"><button class="btn">Got it</button></form>
+  </dialog>
+
   <div id="call-root" hidden></div>
 
   <footer class="site-footer">
     <div class="wrap footer-inner">
       <div>
-        <p>HeyMom.me is made by <a href="https://cnerd.ai/">CNERD.ai</a>, the developers of <a href="https://heyshow.me/">HeyShow.me</a>.</p>
-        <p class="source"><a href="https://github.com/mkintner/heymom">Open-source HeyMom.me on GitHub</a> · <a href="https://github.com/mkintner/heymom#self-host">Host your own copy</a></p>
-        <p class="hosting">Need a server? <a href="https://www.hostinger.com?REFERRALCODE=CNERDAI" rel="sponsored noopener">Get a Hostinger VPS</a>. I may earn a commission if you buy hosting through this link.</p>
+        <p>HeyMom.me is made by <a target="_blank" rel="noopener noreferrer" href="https://cnerd.ai/">CNERD.ai</a>, the developers of <a target="_blank" rel="noopener noreferrer" href="https://heyshow.me/">HeyShow.me</a>.</p>
+        <p class="source"><a target="_blank" rel="noopener noreferrer" href="https://github.com/mkintner/heymom">Open-source HeyMom.me on GitHub</a> · <a target="_blank" rel="noopener noreferrer" href="https://github.com/mkintner/heymom#self-host">Host your own copy</a></p>
+        <p class="hosting">Need a server? <a target="_blank" rel="sponsored noopener noreferrer" href="https://www.hostinger.com?REFERRALCODE=CNERDAI">Get a Hostinger VPS</a>. I may earn a commission if you buy hosting through this link.</p>
       </div>
-      <p class="version">Desktop web v0.3.1</p>
+      <p class="version">Web app v0.3.2</p>
     </div>
   </footer>
 </body>

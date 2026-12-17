@@ -367,3 +367,57 @@ summary:hover { color: var(--berry); }
 }
 body[data-view="call"] #landing,
 body[data-view="call"] .site-header nav { display: none; }
+
+/* Optional Home Screen installation. */
+.install-link[hidden], #install-guide [hidden] { display: none; }
+.install-link {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  min-height: 48px;
+  margin: 14px 0 0;
+  padding: 4px 6px;
+  color: var(--berry);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  font: bold 1.15rem var(--font-body);
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+.install-link img, .app-icon {
+  border-radius: 23%;
+  box-shadow: 0 2px 8px #66234025;
+}
+.install-link:hover { color: var(--hm-ink); }
+#install-guide {
+  width: min(94vw, 500px);
+  max-height: 90dvh;
+  background: var(--hm-cream);
+  color: inherit;
+  border: 0;
+  border-radius: 24px;
+  padding: clamp(18px, 4vw, 32px);
+  line-height: 1.4;
+  overscroll-behavior: contain;
+}
+#install-guide::backdrop { background: #28172d99; }
+#install-guide h2 { font-size: 1.85rem; margin: 16px 0; }
+#install-guide h3 { color: var(--berry); margin-top: 16px; }
+#install-guide ol { padding-left: 1.4em; margin: 10px 0 20px; }
+#install-guide li + li { margin-top: 10px; }
+.close-guide {
+  position: absolute;
+  top: 12px; right: 12px;
+  width: 48px; height: 48px;
+  border: none;
+  background: none;
+  font-size: 2rem;
+  color: inherit;
+  cursor: pointer;
+}
+#phone-qr { margin: 0 auto 14px; padding: 12px; background: white; width: 169px; height: auto; image-rendering: pixelated; }
+#install-guide .btn { width: 100%; margin-top: 12px; min-height: 50px; }
+@media (max-width: 680px) {
+  .install-link { margin: 10px auto 0; }
+}

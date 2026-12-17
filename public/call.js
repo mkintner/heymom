@@ -1,4 +1,4 @@
-import { createCallMedia } from "./media.js?v=0.3.1";
+import { createCallMedia } from "./media.js?v=0.3.2";
 
 
 const root = document.querySelector("#call-root");
@@ -228,7 +228,9 @@ function render(current) {
   say(button("camera"), mediaState.cameraOn ? "Turn camera off" : "Turn camera on");
   part("remote-camera").hidden = !active || !mediaState.remoteCameraOn;
   part("local-camera").hidden = !active || !mediaState.cameraOn;
-  button("share").hidden = !active || !current.micReady;
+  const canShare = typeof navigator.mediaDevices?.getDisplayMedia === "function";
+  button("share").hidden = !active || !current.micReady || !canShare;
+  say(part("no-video"), canShare ? "Turn on your camera or share your screen." : "Turn on your camera to say hello.");
   button("share").disabled = Boolean(current.sharePending || current.releasePending || (!mediaState.sharing &&
     (!connected || reconnecting || (sharer && sharer !== role))));
   say(button("share"), mediaState.sharing ? "Stop sharing" : sharer && sharer !== role

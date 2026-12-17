@@ -1,14 +1,16 @@
 {
+  "id": "/",
   "name": "HeyMom.me",
   "short_name": "HeyMom",
-  "description": "Help Mom from wherever you are. Talk and share your screen right in the browser.",
+  "description": "Talk, see each other and look at a shared screen together.",
   "start_url": "/",
-  "display": "browser",
-  "theme_color": "#FBF6EE",
-  "background_color": "#FBF6EE",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#fff8f2",
+  "background_color": "#fff8f2",
   "icons": [
-    { "src": "/assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "/assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
-    { "src": "/assets/icons/favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+    { "src": "/assets/icons/phone-heart-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/assets/icons/phone-heart-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/assets/icons/phone-heart-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }
