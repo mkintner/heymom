@@ -1,4 +1,4 @@
-import { createCallMedia } from "./media.js?v=0.2.1";
+import { createCallMedia } from "./media.js?v=0.3.1";
 
 
 const root = document.querySelector("#call-root");
@@ -50,19 +50,40 @@ function mount() {
       </div>
       <p class="call-error" data-part="error" role="alert"></p>
       <audio data-part="audio" autoplay></audio>
-      <div class="call-controls">
+      <button type="button" class="call-expand" data-action="expand" hidden>Full screen</button>
+      <div class="call-workspace" data-part="workspace" hidden>
+        <div class="call-stage" data-part="stage">
+          <div class="call-cameras" data-part="cameras" hidden>
+            <video data-part="local-camera" aria-label="Your camera preview" autoplay playsinline muted hidden></video>
+            <video data-part="remote-camera" aria-label="Other caller’s camera" autoplay playsinline muted hidden></video>
+          </div>
+          <video class="call-screen" data-part="screen" aria-label="Shared screen" autoplay playsinline muted hidden></video>
+          <video class="call-screen" data-part="local-screen" aria-label="Your shared screen" autoplay playsinline muted hidden></video>
+          <p data-part="no-video">Turn on your camera or share your screen.</p>
+        </div>
+        <aside class="call-chat" data-part="chat" aria-labelledby="chat-heading" hidden>
+          <h2 id="chat-heading">Chat</h2>
+          <div class="call-messages" data-part="messages" role="log" aria-label="Messages" tabindex="0"></div>
+          <form data-part="chat-form">
+            <label for="call-message">Message</label>
+            <textarea id="call-message" rows="2" maxlength="2000" placeholder="Type a message or paste a picture"></textarea>
+            <input type="file" data-part="chat-file" aria-label="Choose a picture" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+            <button type="button" data-action="picture">Add picture</button>
+            <button type="submit" data-action="send">Send</button>
+            <p data-part="chat-status" role="status"></p>
+          </form>
+        </aside>
+      </div>
+      <div class="call-controls call-toolbar" role="group" aria-label="Call controls">
+        <button type="button" data-action="camera" hidden>Turn camera on</button>
         <button type="button" data-action="mic" hidden>Enable microphone</button>
         <button type="button" data-action="play" hidden>Play call audio</button>
         <button type="button" data-action="mute" hidden>Mute</button>
-        <button type="button" data-action="camera" hidden>Turn camera on</button>
         <button type="button" data-action="share" hidden>Share screen</button>
+        <button type="button" data-action="chat" aria-expanded="false" hidden>Chat</button>
+        <button type="button" data-action="fullscreen" hidden>Full screen</button>
         <button type="button" class="call-leave" data-action="leave">End call</button>
       </div>
-      <div class="call-cameras">
-        <video data-part="remote-camera" aria-label="Other caller’s camera" autoplay playsinline muted hidden></video>
-        <video data-part="local-camera" aria-label="Your camera preview" autoplay playsinline muted hidden></video>
-      </div>
-      <video class="call-screen" data-part="screen" aria-label="Shared screen" autoplay playsinline muted hidden></video>
     </main>
   `;
   root.hidden = false;
@@ -212,7 +233,17 @@ function render(current) {
     (!connected || reconnecting || (sharer && sharer !== role))));
   say(button("share"), mediaState.sharing ? "Stop sharing" : sharer && sharer !== role
     ? "The other person is sharing" : "Share screen");
+  const panel = root.querySelector(".call-panel");
+  panel.classList.toggle("call-active", active);
+  part("workspace").hidden = !active;
+  part("cameras").hidden = !mediaState.cameraOn && !mediaState.remoteCameraOn;
   part("screen").hidden = !active || !sharer || sharer === role;
+  part("local-screen").hidden = !active || !mediaState.sharing;
+  part("no-video").hidden = Boolean(mediaState.cameraOn || mediaState.remoteCameraOn || sharer);
+  button("chat").hidden = !active;
+  for (const name of ["expand", "fullscreen"]) button(name).hidden = !active || !document.fullscreenEnabled;
+  button("send").disabled = !mediaState.chatReady;
+  button("picture").disabled = !mediaState.chatReady;
 }
 
 function connectionMessage({ mediaState, sharer, role }) {
@@ -262,6 +293,7 @@ async function enableMic(current) {
         role: current.role, iceServers,
         remoteAudio: part("audio"), remoteDisplay: part("screen"),
         remoteCamera: part("remote-camera"), localCamera: part("local-camera"),
+        localDisplay: part("local-screen"), onChat: message => showChat(current, message, false),
         sendSignal: signal => member(current, "signals", signal),
         claimShare: () => shareLock(current, "claim"),
         releaseShare: () => shareLock(current, "release"),
@@ -433,7 +465,103 @@ function end(current, message) {
   };
 }
 
+function showChat(current, message, own) {
+  if (session !== current || current.ended) return;
+  const item = document.createElement("p");
+  const label = document.createElement("strong");
+  label.textContent = own ? "You" : "Other caller";
+  item.append(label);
+  if (message?.type === "text" && typeof message.body === "string" && message.body.length <= 2000) {
+    item.append(document.createTextNode(message.body));
+  } else if (message?.type === "image" && typeof message.body === "string" &&
+      /^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(message.body)) {
+    const image = document.createElement("img");
+    image.src = message.body;
+    image.alt = own ? "Picture you shared" : "Picture from the other caller";
+    item.append(image);
+  } else return;
+  const log = part("messages");
+  if (log.children.length >= 50) log.firstElementChild.remove();
+  log.append(item);
+  log.scrollTop = log.scrollHeight;
+  if (!own && part("chat").hidden) say(button("chat"), "Chat • New");
+}
+
+function bindChat(current) {
+  const input = root.querySelector("#call-message");
+  function send(message) {
+    try {
+      if (!current.media) throw new Error();
+      current.media.sendChat(message);
+      showChat(current, message, true);
+      say(part("chat-status"), "");
+      return true;
+    } catch {
+      say(part("chat-status"), "Couldn’t send. Check your connection and try again.");
+      return false;
+    }
+  }
+  function sendPicture(file) {
+    if (!file) return;
+    if (!/^image\/(png|jpeg|webp|gif)$/.test(file.type) || file.size > 1_000_000) {
+      say(part("chat-status"), "Choose a PNG, JPEG, WebP or GIF picture under 1 MB.");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (session === current && !current.ended) send({ type: "image", body: reader.result });
+    };
+    reader.onerror = () => {
+      if (session === current && !current.ended) say(part("chat-status"), "Couldn’t open that picture.");
+    };
+    reader.readAsDataURL(file);
+  }
+  button("chat").onclick = () => {
+    const chat = part("chat");
+    chat.hidden = !chat.hidden;
+    button("chat").setAttribute("aria-expanded", String(!chat.hidden));
+    say(button("chat"), "Chat");
+    if (!chat.hidden) input.focus();
+  };
+  part("chat-form").onsubmit = event => {
+    event.preventDefault();
+    const body = input.value.trim();
+    if (body && send({ type: "text", body })) input.value = "";
+  };
+  input.onpaste = event => {
+    const file = [...event.clipboardData.files].find(item => item.type.startsWith("image/"));
+    if (!file) return;
+    event.preventDefault();
+    sendPicture(file);
+  };
+  const filePicker = part("chat-file");
+  button("picture").onclick = () => filePicker.click();
+  filePicker.onchange = () => {
+    sendPicture(filePicker.files[0]);
+    filePicker.value = "";
+  };
+}
+
+function bindFullscreen() {
+  const panel = root.querySelector(".call-panel");
+  const update = () => {
+    const label = document.fullscreenElement === panel ? "Exit full screen" : "Full screen";
+    for (const name of ["expand", "fullscreen"]) say(button(name), label);
+  };
+  panel.onfullscreenchange = update;
+  for (const name of ["expand", "fullscreen"]) button(name).onclick = async () => {
+    try {
+      if (document.fullscreenElement === panel) await document.exitFullscreen();
+      else await panel.requestFullscreen();
+    } catch {
+      if (panel.isConnected) say(part("error"), "Full screen isn’t available right now.");
+    }
+  };
+}
+
 function bindControls(current) {
+  bindChat(current);
+  bindFullscreen();
   button("leave").onclick = () => {
     notifyLeave(current);
     end(current);

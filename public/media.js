@@ -1,8 +1,8 @@
 // The caller owns signaling delivery, room membership, and the share lock.
 // Feed signals in cursor order and call start() once the room is approved.
 export function createCallMedia({
-  role, iceServers, sendSignal, remoteAudio, remoteDisplay, remoteCamera, localCamera, claimShare, releaseShare,
-  onState = () => {}, onError = () => {},
+  role, iceServers, sendSignal, remoteAudio, remoteDisplay, remoteCamera, localCamera, localDisplay, claimShare, releaseShare,
+  onChat = () => {}, onState = () => {}, onError = () => {},
 }) {
   const peer = new RTCPeerConnection({ iceServers });
   const host = role === 'host';
@@ -14,6 +14,7 @@ export function createCallMedia({
   let camera;
   let cameraControl;
   let remoteCameraOn = false;
+  let incomingChat = "";
   let cameraPending = false;
   let display;
   let activeSharer = null;
@@ -32,6 +33,7 @@ export function createCallMedia({
       cameraOn: Boolean(camera),
       cameraPending,
       remoteCameraOn,
+      chatReady: cameraControl?.readyState === "open",
       sharing: Boolean(display),
       activeSharer,
     });
@@ -60,9 +62,22 @@ export function createCallMedia({
 
   function setupCameraControl(channel) {
     cameraControl = channel;
-    channel.onopen = sendCameraState;
+    channel.onopen = () => { sendCameraState(); publish(); };
     channel.onmessage = ({ data }) => {
-      if (closed || (data !== 'on' && data !== 'off')) return;
+      if (closed || typeof data !== 'string') return;
+      if (data.startsWith('chat:') || data.startsWith('end:')) {
+        incomingChat += data.slice(data.indexOf(':') + 1);
+        if (incomingChat.length > 1_400_000) {
+          incomingChat = '';
+          return;
+        }
+        if (data.startsWith('end:')) {
+          try { onChat(JSON.parse(incomingChat)); } catch { /* Ignore malformed messages. */ }
+          incomingChat = '';
+        }
+        return;
+      }
+      if (data !== 'on' && data !== 'off') return;
       remoteCameraOn = data === 'on';
       publish();
     };
@@ -70,6 +85,16 @@ export function createCallMedia({
       remoteCameraOn = false;
       if (!closed) publish();
     };
+  }
+
+  function sendChat(message) {
+    const payload = JSON.stringify(message);
+    if (cameraControl?.readyState !== 'open' || payload.length > 1_400_000 ||
+        cameraControl.bufferedAmount > 2_000_000) throw new Error('Chat is unavailable.');
+    for (let offset = 0; offset < payload.length; offset += 12000) {
+      const end = offset + 12000 >= payload.length;
+      cameraControl.send((end ? 'end:' : 'chat:') + payload.slice(offset, offset + 12000));
+    }
   }
 
   peer.ondatachannel = ({ channel }) => {
@@ -201,6 +226,7 @@ export function createCallMedia({
     const track = display;
     display = undefined;
     track.stop();
+    if (localDisplay) localDisplay.srcObject = null;
     publish();
     releasingShare = (async () => {
       try {
@@ -243,6 +269,7 @@ export function createCallMedia({
         return;
       }
       display = track;
+      attach(localDisplay, track);
       track.addEventListener('ended', () => {
         if (display === track) stopShare().catch(onError);
       }, { once: true });
@@ -329,21 +356,31 @@ export function createCallMedia({
     camera?.stop();
     camera = undefined;
     remoteCameraOn = false;
-    peer.ondatachannel = null;
+    function sendChat(message) {
+    const payload = JSON.stringify(message);
+    if (cameraControl?.readyState !== 'open' || payload.length > 1_400_000 ||
+        cameraControl.bufferedAmount > 2_000_000) throw new Error('Chat is unavailable.');
+    for (let offset = 0; offset < payload.length; offset += 12000) {
+      const end = offset + 12000 >= payload.length;
+      cameraControl.send((end ? 'end:' : 'chat:') + payload.slice(offset, offset + 12000));
+    }
+  }
+
+  peer.ondatachannel = null;
     cameraControl?.close();
     peer.ontrack = null;
     peer.onicecandidate = null;
     peer.onconnectionstatechange = null;
     peer.close();
     pendingCandidates.length = 0;
-    for (const element of [remoteAudio, remoteDisplay, remoteCamera, localCamera]) {
+    for (const element of [remoteAudio, remoteDisplay, localDisplay, remoteCamera, localCamera]) {
       if (element) element.srcObject = null;
     }
     publish();
   }
 
   return {
-    start, handleSignal, setMuted, setCamera, setActiveSharer, startShare, stopShare,
+    start, handleSignal, setMuted, setCamera, sendChat, setActiveSharer, startShare, stopShare,
     restartIce, setIceServers, close,
   };
 }

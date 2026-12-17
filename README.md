@@ -17,7 +17,7 @@ Use a **fresh Linux VPS** with its own public IPv4 address. The software is free
 3. **Open the VPS terminal as root.** Replace `call.example.org` with your hostname, then run this once from your home directory.
 
 ```sh
-git clone --depth 1 --branch v0.2.1 https://github.com/mkintner/heymom.git && cd heymom && bash self-host/install.sh call.example.org
+git clone --depth 1 --branch v0.3.1 https://github.com/mkintner/heymom.git && cd heymom && bash self-host/install.sh call.example.org
 ```
 
 The [installer](self-host/install.sh) checks DNS and ports, generates a private relay secret, builds the app and starts Caddy for automatic HTTPS and Coturn for calls between networks. It does not change DNS or firewalls. The Docker network needs 172.29.81.0/28 free.

@@ -184,6 +184,35 @@ describe('permissions and picker', () => {
     } finally { await close(host, guest); }
   });
 
+  test('call fullscreen keeps controls visible and chat sends text and pasted pictures', async () => {
+    const { host, guest } = await establish(browser, server.url);
+    try {
+      await action(host, 'expand').click();
+      await waitFor(() => host.page.evaluate(() => Boolean(document.fullscreenElement)), { what: 'call fullscreen' });
+      assert.ok(await action(host, 'leave').isVisible());
+      await action(host, 'fullscreen').click();
+      await waitFor(() => host.page.evaluate(() => !document.fullscreenElement), { what: 'exit fullscreen' });
+      await action(host, 'chat').click();
+      await host.page.locator('#call-message').fill('Can you see this?');
+      await action(host, 'send').click();
+      await waitFor(async () => (await action(guest, 'chat').textContent()).includes('New'), { what: 'unread chat indicator' });
+      await action(guest, 'chat').click();
+      await guest.page.getByRole('log').getByText('Can you see this?', { exact: false }).waitFor();
+      await guest.page.locator('#call-message').evaluate(input => {
+        const canvas = document.createElement('canvas');
+        canvas.width = canvas.height = 16;
+        const data = canvas.toDataURL().split(',')[1];
+        const bytes = Uint8Array.from(atob(data), value => value.charCodeAt(0));
+        const clipboardData = new DataTransfer();
+        clipboardData.items.add(new File([bytes], 'picture.png', { type: 'image/png' }));
+        input.dispatchEvent(new ClipboardEvent('paste', { clipboardData, bubbles: true, cancelable: true }));
+      });
+      const picture = host.page.getByRole('img', { name: 'Picture from the other caller' });
+      await picture.waitFor();
+      await waitFor(() => picture.evaluate(image => image.naturalWidth === 16), { what: 'pasted picture decoded' });
+    } finally { await close(host, guest); }
+  });
+
   test('cancelled screen picker keeps the call and holds no slot or capture', async () => {
     const { host, guest } = await establish(browser, server.url);
     try {
