@@ -1,4 +1,4 @@
-import { createCallMedia } from "./media.js?v=0.5.0";
+import { createCallMedia } from "./media.js?v=0.5.1";
 
 
 const root = document.querySelector("#call-root");
@@ -128,7 +128,7 @@ async function enter(role, code, trigger) {
       input.focus();
     } else {
       mount();
-      say(root.querySelector("h1"), "Couldn’t start a call");
+      say(root.querySelector("h1"), "Couldn’t start a video call");
       say(part("error"), message);
       say(button("leave"), "Back to home");
       button("leave").onclick = () => returnHome(trigger);

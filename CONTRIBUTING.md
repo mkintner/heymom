@@ -20,7 +20,7 @@ Issues and pull requests are public. Leave out real call codes, IP addresses, na
 node server.mjs
 ```
 
-Open [localhost on port 8080](http://localhost:8080/) in two browser windows. Start a call in one and join from the other. Stop the server with Ctrl+C.
+Open [localhost on port 8080](http://localhost:8080/) in two browser windows. Start a video call in one and join from the other. Stop the server with Ctrl+C.
 
 ## Test your work
 

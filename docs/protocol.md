@@ -63,7 +63,7 @@ Transport errors also include `bad_request`,
 Run `node server.mjs` on Node 22. Serve static assets from `public/`.
 Set `PUBLIC_ORIGIN` to the exact public origin behind a TLS proxy.
 `HOST` defaults to 0.0.0.0, `PORT` to 8080, and `RELEASE_VERSION` to
-0.5.0. Set `TRUST_CF_CONNECTING_IP=1` and `TRUSTED_PROXY_IP` to the exact
+0.5.1. Set `TRUST_CF_CONNECTING_IP=1` and `TRUSTED_PROXY_IP` to the exact
 reverse proxy address seen by the Node socket. Enable this only for restricted
 ingress through a proxy that overwrites CF-Connecting-IP. Other connections
 are limited by their socket address. IPv6 clients share a rate-limit bucket
