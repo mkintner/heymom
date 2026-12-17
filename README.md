@@ -8,12 +8,14 @@
 2. **Mom:** Open [HeyMom.me](https://heymom.me/) on your phone or computer, enter the six numbers and click **Join call**. Your son or daughter clicks **Connect**.
 3. **Both of you:** Click **Enable microphone**, then **Allow** if asked. For video, click **Turn camera on** and allow the camera.
 
-## Install on a phone
+## Install on a phone or computer
 
-Open your HeyMom website and tap **Install on my phone**. This optional web app needs an internet connection.
+Open your HeyMom website and choose **Install** at the top right. Confirm if prompted or follow the instructions below How it works. This optional web app needs an internet connection.
 
 - **iPhone or iPad** — In Safari, tap Share (sometimes under the three dots), then Add to Home Screen. Enable Open as Web App if shown and tap Add.
 - **Android** — In Chrome, tap Install HeyMom when offered, or use the three-dot menu and choose Add to Home screen or Install and create shortcut, then Install.
+
+- **Computer** — In Chrome, click the install icon at the right of the address bar and confirm. In Safari on a Mac, choose File, Add to Dock, then Add.
 
 Look for the heart with a white phone. Keep the call open while talking. To show your own screen, use a computer. You can watch a computer’s shared screen on a phone.
 
@@ -26,7 +28,7 @@ Use a **fresh Linux VPS** with its own public IPv4 address. The software is free
 3. **Open the VPS terminal as root.** Replace `call.example.org` with your hostname, then run this once from your home directory.
 
 ```sh
-git clone --depth 1 --branch v0.3.2 https://github.com/mkintner/heymom.git && cd heymom && bash self-host/install.sh call.example.org
+git clone --depth 1 --branch v0.3.3 https://github.com/mkintner/heymom.git && cd heymom && bash self-host/install.sh call.example.org
 ```
 
 The [installer](self-host/install.sh) checks DNS and ports, generates a private relay secret, builds the app and starts Caddy for automatic HTTPS and Coturn for calls between networks. It does not change DNS or firewalls. The Docker network needs 172.29.81.0/28 free.

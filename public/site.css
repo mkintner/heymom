@@ -348,7 +348,7 @@ summary:hover { color: var(--berry); }
   .steps { grid-template-columns: 1fr; gap: 22px; max-width: 38ch; margin: auto; }
 }
 @media (max-width: 680px) {
-  .header-inner { flex-direction: column; padding-top: 14px; }
+
   .nav-list { font-size: 1.05rem; gap: 5vw; }
   .hero-grid { padding-top: 16px; }
   .hero-copy { text-align: center; }
@@ -367,57 +367,63 @@ summary:hover { color: var(--berry); }
 }
 body[data-view="call"] #landing,
 body[data-view="call"] .site-header nav { display: none; }
-
-/* Optional Home Screen installation. */
-.install-link[hidden], #install-guide [hidden] { display: none; }
+/* Keep installation optional and out of active calls. */
+.install-link[hidden], #install-guide [hidden], body[data-view="call"] #install { display: none; }
+.header-inner nav { margin-left: auto; }
 .install-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 46px;
+  padding: 8px 19px;
+  margin-left: clamp(22px, 3vw, 54px);
+  background: var(--berry);
+  color: white;
+  font-weight: bold;
+  text-decoration: none;
+  border-radius: 14px;
+}
+.install-link:hover { background: #971940; color: white; }
+#install-guide { background: #fff1eb; text-align: center; }
+.app-icon { margin: 0 auto 16px; border-radius: 23%; box-shadow: 0 2px 8px #66234025; }
+#install-guide h2 { margin-bottom: .35em; }
+.install-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(20px, 4vw, 56px);
+  text-align: left;
+  margin: 36px auto 22px;
+}
+.install-steps section { scroll-margin-top: 16px; }
+.install-steps h3 { color: var(--berry); font-size: 1.6rem; }
+.install-steps ol { padding-left: 1.4em; margin: 12px 0; }
+.install-steps li::marker { font-weight: bold; color: var(--berry); }
+.install-steps li + li { margin-top: 10px; }
+.install-steps p { margin: 12px 0 0; }
+#native-install { margin: 0 0 24px; }
+#phone-transfer {
+  max-width: 510px;
   display: flex;
   align-items: center;
-  gap: .6rem;
-  min-height: 48px;
-  margin: 14px 0 0;
-  padding: 4px 6px;
-  color: var(--berry);
-  background: transparent;
-  border: 0;
-  cursor: pointer;
-  font: bold 1.15rem var(--font-body);
-  text-decoration: underline;
-  text-underline-offset: .2em;
+  gap: 20px;
+  margin: 0 auto 22px;
+  text-align: left;
 }
-.install-link img, .app-icon {
-  border-radius: 23%;
-  box-shadow: 0 2px 8px #66234025;
+#phone-transfer p { margin: 0; }
+#phone-qr { padding: 10px; background: white; width: 136px; height: auto; image-rendering: pixelated; }
+@media (max-width: 919px) {
+  .install-steps { grid-template-columns: 1fr; max-width: 46ch; }
+  .install-steps section + section { border-top: 1px solid #e2c7c3; padding-top: 24px; }
 }
-.install-link:hover { color: var(--hm-ink); }
-#install-guide {
-  width: min(94vw, 500px);
-  max-height: 90dvh;
-  background: var(--hm-cream);
-  color: inherit;
-  border: 0;
-  border-radius: 24px;
-  padding: clamp(18px, 4vw, 32px);
-  line-height: 1.4;
-  overscroll-behavior: contain;
+@media (max-width: 800px) {
+  .header-inner { flex-wrap: wrap; padding-top: 12px; }
+  .header-inner nav { order: 1; width: 100%; }
+  .nav-list { justify-content: center; }
+  .brand { font-size: clamp(1.32rem, 6.6vw, 2rem); gap: 4px; }
+  .brand svg { width: clamp(30px, 8vw, 42px); }
+  .install-link { font-size: 1.05rem; gap: 4px; padding: 7px 12px; margin-left: auto; }
 }
-#install-guide::backdrop { background: #28172d99; }
-#install-guide h2 { font-size: 1.85rem; margin: 16px 0; }
-#install-guide h3 { color: var(--berry); margin-top: 16px; }
-#install-guide ol { padding-left: 1.4em; margin: 10px 0 20px; }
-#install-guide li + li { margin-top: 10px; }
-.close-guide {
-  position: absolute;
-  top: 12px; right: 12px;
-  width: 48px; height: 48px;
-  border: none;
-  background: none;
-  font-size: 2rem;
-  color: inherit;
-  cursor: pointer;
-}
-#phone-qr { margin: 0 auto 14px; padding: 12px; background: white; width: 169px; height: auto; image-rendering: pixelated; }
-#install-guide .btn { width: 100%; margin-top: 12px; min-height: 50px; }
-@media (max-width: 680px) {
-  .install-link { margin: 10px auto 0; }
+@media (max-width: 480px) {
+  #phone-transfer { flex-direction: column; text-align: center; }
 }

@@ -9,31 +9,40 @@ test('installation, footer links and a phone viewing a shared screen', async t =
   const browser = await launchBrowser();
   t.after(() => browser.close());
 
-  for (const [device, guide] of [['iPhone 13', 'iphone'], ['Pixel 7', 'android']]) {
-    const page = await browser.newPage(devices[device]);
+  for (const [device, guide] of [['iPhone 13', 'iphone'], ['Pixel 7', 'android'], [null, 'computer']]) {
+    const page = await browser.newPage({ ...devices[device], reducedMotion: 'reduce' });
     await page.goto(server.url);
-    await page.click('#install');
-    assert(await page.isVisible('#' + guide + '-guide'));
-    assert.equal(await page.locator('#install-guide section:visible').count(), 1);
+    const install = page.locator('#install');
+    const bounds = await install.boundingBox();
+    assert(bounds.y < 50 && bounds.x > page.viewportSize().width / 2);
+    assert.equal(await page.locator('#how-it-works + #install-guide section:visible').count(), 3);
     assert(await page.evaluate(() => document.documentElement.scrollWidth === innerWidth));
-    await page.click('.close-guide');
+    // A profile without native installation gets the matching instructions.
+    assert.equal(await install.getAttribute('href'), '#' + guide + '-guide');
     if (guide === 'iphone') {
+      await install.click();
+      await page.waitForURL('**/#iphone-guide');
+      assert((await page.locator('#iphone-guide').boundingBox()).y < 80);
       await page.addInitScript(() => Object.defineProperty(navigator, 'standalone', { value: true }));
       await page.reload();
-      assert(await page.isHidden('#install'));
+      assert(await install.isHidden());
     } else {
       await page.evaluate(() => {
         const event = new Event('beforeinstallprompt', { cancelable: true });
-        event.prompt = () => { window.prompted = true; };
+        event.prompt = () => { window.prompted = (window.prompted || 0) + 1; };
         event.userChoice = Promise.resolve({ outcome: 'dismissed' });
         dispatchEvent(event);
       });
-      await page.click('#install');
-      await page.click('#native-install');
-      assert(await page.evaluate(() => window.prompted));
-      assert(await page.isVisible('#android-guide'));
+      assert(await page.isVisible('#' + guide + '-guide #native-install'));
+      await install.click();
+      assert.equal(await page.evaluate(() => window.prompted), 1);
+      assert(await page.isHidden('#native-install'));
+      assert.equal(await page.evaluate(() => document.activeElement.id), guide + '-guide');
+      await install.click();
+      await page.waitForURL('**/#' + guide + '-guide');
+      assert.equal(await page.evaluate(() => window.prompted), 1);
       await page.evaluate(() => dispatchEvent(new Event('appinstalled')));
-      assert(await page.isHidden('#install'));
+      assert(await install.isHidden());
     }
     await page.close();
   }
@@ -49,6 +58,7 @@ test('installation, footer links and a phone viewing a shared screen', async t =
     assert.match(await link.getAttribute('rel'), /noopener/);
   }
   await admit(host, phone);
+  assert(await phone.page.isHidden('#install'));
   await enableMic(host);
   await enableMic(phone);
   await Promise.all([connected(host), connected(phone)]);

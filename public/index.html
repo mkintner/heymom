@@ -33,12 +33,12 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="HeyMom">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/phone-heart-180.png">
-  <link rel="manifest" href="/assets/icons/site.webmanifest?v=0.3.2">
+  <link rel="manifest" href="/assets/icons/site.webmanifest?v=0.3.3">
 
   <link rel="preload" href="/assets/fonts/atkinson-hyperlegible-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/fraunces-600.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/site.css?v=0.3.2">
-  <link rel="stylesheet" href="/call.css?v=0.3.2">
+  <link rel="stylesheet" href="/site.css?v=0.3.3">
+  <link rel="stylesheet" href="/call.css?v=0.3.3">
 
   <script type="application/ld+json">
   {
@@ -49,11 +49,11 @@
     "applicationCategory": "CommunicationApplication",
     "operatingSystem": "iOS, Android, Windows, macOS, Linux",
     "description": "Browser calls with two-way voice and turn-taking screen sharing, joined with a six-digit code.",
-    "softwareVersion": "0.3.2"
+    "softwareVersion": "0.3.3"
   }
   </script>
-  <script type="module" src="/install.js?v=0.3.2"></script>
-  <script type="module" src="/call.js?v=0.3.2"></script>
+  <script type="module" src="/install.js?v=0.3.3"></script>
+  <script type="module" src="/call.js?v=0.3.3"></script>
 </head>
 <body data-view="landing">
   <a class="skip-link" href="#call-app">Skip to start or join a call</a>
@@ -74,6 +74,12 @@
           <li><a href="#questions">Questions</a></li>
         </ul>
       </nav>
+      <a class="install-link" id="install" href="#install-guide">
+        <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>
+        </svg>
+        Install
+      </a>
     </div>
   </header>
 
@@ -111,10 +117,6 @@
               <p class="noscript">HeyMom.me needs JavaScript turned on to start or join a call.</p>
             </noscript>
           </section>
-          <button type="button" class="install-link" id="install" aria-haspopup="dialog" hidden>
-            <img src="/assets/icons/phone-heart-180.png" width="36" height="36" alt="">
-            Install on my phone
-          </button>
         </div>
 
         <figure class="album" aria-label="A mother and son smiling at each other on a laptop call">
@@ -213,6 +215,50 @@
       </div>
     </section>
 
+    <section id="install-guide" class="section" aria-labelledby="install-title">
+      <div class="wrap">
+        <img class="app-icon" src="/assets/icons/phone-heart-180.png" width="64" height="64" alt="">
+        <h2 id="install-title">Install HeyMom on your phone or computer</h2>
+        <p>Try <strong>Install</strong> at the top right. If you see a prompt, choose <strong>Install</strong>. Otherwise, follow the steps below.</p>
+        <div class="install-steps">
+          <section id="iphone-guide" tabindex="-1" aria-labelledby="iphone-title">
+            <h3 id="iphone-title">iPhone or iPad</h3>
+            <ol>
+              <li>Open this page in <strong>Safari</strong>.</li>
+              <li>Tap <strong>Share</strong> (the square with an up arrow). If you don’t see it, tap <strong>…</strong> first.</li>
+              <li>Scroll down and tap <strong>Add to Home Screen</strong>.</li>
+              <li>Turn on <strong>Open as Web App</strong> if shown, then tap <strong>Add</strong>.</li>
+            </ol>
+          </section>
+          <section id="android-guide" tabindex="-1" aria-labelledby="android-title">
+            <h3 id="android-title">Android phone or tablet</h3>
+            <ol>
+              <li>Open this page in <strong>Chrome</strong>.</li>
+              <li>Tap the three dots <strong>⋮</strong> at the top right.</li>
+              <li>Tap <strong>Add to Home screen</strong> or <strong>Install and create shortcut</strong>.</li>
+              <li>Tap <strong>Install</strong> to finish.</li>
+            </ol>
+          </section>
+          <section id="computer-guide" tabindex="-1" aria-labelledby="computer-title">
+            <h3 id="computer-title">Computer</h3>
+            <ol>
+              <li>Open this page in <strong>Chrome</strong>.</li>
+              <li>Click the <strong>Install</strong> icon at the right end of the address bar.</li>
+              <li>Click <strong>Install</strong> to confirm.</li>
+            </ol>
+            <p><strong>No install icon?</strong> Click <strong>⋮</strong>, then <strong>Cast, save, and share</strong> and <strong>Install page as app</strong>.</p>
+            <p><strong>Using Safari on a Mac?</strong> Click <strong>File</strong>, then <strong>Add to Dock</strong>, then <strong>Add</strong>.</p>
+          </section>
+        </div>
+        <button type="button" id="native-install" class="btn btn-primary" hidden>Install HeyMom</button>
+        <div id="phone-transfer" hidden>
+          <img id="phone-qr" width="116" height="116" alt="QR code for HeyMom.me">
+          <p>Want it on your phone? Scan this code with your phone’s camera, open the link, then tap <strong>Install</strong> at the top right.</p>
+        </div>
+        <p class="entry-note">You can also call without installing. You’ll need an internet connection either way.</p>
+      </div>
+    </section>
+
     <section id="privacy" class="section privacy-section" aria-labelledby="privacy-title">
       <div class="wrap privacy-inner">
         <h2 id="privacy-title">Your privacy</h2>
@@ -264,34 +310,6 @@
     </section>
   </main>
 
-  <dialog id="install-guide" aria-labelledby="install-title">
-    <form method="dialog"><button aria-label="Close installation instructions" class="close-guide">×</button></form>
-    <img class="app-icon" src="/assets/icons/phone-heart-180.png" width="66" height="66" alt="">
-    <h2 id="install-title">Put HeyMom on your Home Screen</h2>
-    <div id="phone-transfer" hidden>
-      <img id="phone-qr" width="145" height="145" alt="QR code for HeyMom.me" hidden>
-      <p>Open <strong id="install-host">HeyMom.me</strong> on your phone<span id="scan-tip" hidden> or scan this code with your phone’s camera</span>. Tap <strong>Install on my phone</strong> there.</p>
-    </div>
-    <section id="iphone-guide">
-      <h3>iPhone or iPad</h3>
-      <ol>
-        <li>In Safari, tap <strong>Share</strong> (the square with an up arrow). You may need to tap <strong>…</strong> first.</li>
-        <li>Scroll down and tap <strong>Add to Home Screen</strong>.</li>
-        <li>Turn on <strong>Open as Web App</strong> if shown, then tap <strong>Add</strong>.</li>
-      </ol>
-    </section>
-    <section id="android-guide">
-      <h3>Android</h3>
-      <button id="native-install" class="btn btn-primary" type="button" hidden>Install HeyMom</button>
-      <ol>
-        <li>In Chrome, tap the three dots <strong>⋮</strong>.</li>
-        <li>Tap <strong>Add to Home screen</strong> or <strong>Install and create shortcut</strong>, then <strong>Install</strong>.</li>
-      </ol>
-    </section>
-    <p class="entry-note">Tap the heart to call next time. You’ll need an internet connection.</p>
-    <form method="dialog"><button class="btn">Got it</button></form>
-  </dialog>
-
   <div id="call-root" hidden></div>
 
   <footer class="site-footer">
@@ -301,7 +319,7 @@
         <p class="source"><a target="_blank" rel="noopener noreferrer" href="https://github.com/mkintner/heymom">Open-source HeyMom.me on GitHub</a> · <a target="_blank" rel="noopener noreferrer" href="https://github.com/mkintner/heymom#self-host">Host your own copy</a></p>
         <p class="hosting">Need a server? <a target="_blank" rel="sponsored noopener noreferrer" href="https://www.hostinger.com?REFERRALCODE=CNERDAI">Get a Hostinger VPS</a>. I may earn a commission if you buy hosting through this link.</p>
       </div>
-      <p class="version">Web app v0.3.2</p>
+      <p class="version">Web app v0.3.3</p>
     </div>
   </footer>
 </body>
