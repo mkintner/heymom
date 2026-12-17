@@ -61,7 +61,9 @@ test('admission, room routing, polling replay, and hangup', async t => {
   const received = await request('/api/signals?after=0', { user: guest });
   assert.deepEqual(received.body.signals, [{ id: 1, ...offer, from: host.participantId }]);
   assert.equal(received.headers.get('cache-control'), 'no-store');
-  assert.deepEqual((await request('/api/signals?after=0', { user: guest })).body, received.body);
+  const replay = (await request('/api/signals?after=0', { user: guest })).body;
+  assert.ok(replay.room.serverNow >= received.body.room.serverNow);
+  assert.deepEqual(replay, { ...received.body, room: { ...received.body.room, serverNow: replay.room.serverNow } });
   assert.deepEqual((await request('/api/signals?after=1', { user: guest })).body.signals, []);
   assert.deepEqual((await request('/api/signals?after=0', { user: other.guest })).body.signals, []);
   assert.deepEqual((await request('/api/signals?after=0', { user: host })).body.signals, []);

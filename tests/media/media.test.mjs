@@ -187,7 +187,7 @@ describe('permissions and picker', () => {
   test('call fullscreen keeps controls visible and chat sends text and pasted pictures', async () => {
     const { host, guest } = await establish(browser, server.url);
     try {
-      await action(host, 'expand').click();
+      await action(host, 'fullscreen').click();
       await waitFor(() => host.page.evaluate(() => Boolean(document.fullscreenElement)), { what: 'call fullscreen' });
       assert.ok(await action(host, 'leave').isVisible());
       await action(host, 'fullscreen').click();
@@ -195,8 +195,10 @@ describe('permissions and picker', () => {
       await action(host, 'chat').click();
       await host.page.locator('#call-message').fill('Can you see this?');
       await action(host, 'send').click();
-      await waitFor(async () => (await action(guest, 'chat').textContent()).includes('New'), { what: 'unread chat indicator' });
-      await action(guest, 'chat').click();
+      await guest.page.locator('[data-part=chat]').waitFor({state:'visible'});
+      assert.equal(await action(guest, 'chat').getAttribute('aria-expanded'), 'true');
+      assert.equal(await guest.page.locator('#call-message').evaluate(input => input === document.activeElement),false);
+      await action(host, 'chat').click();
       await guest.page.getByRole('log').getByText('Can you see this?', { exact: false }).waitFor();
       await guest.page.locator('#call-message').evaluate(input => {
         const canvas = document.createElement('canvas');

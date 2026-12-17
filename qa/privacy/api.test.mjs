@@ -433,11 +433,16 @@ test('L4 an abandoned call is swept without any request, and a call has a hard m
 
     const b = await s.pair();
     const start = s.clock.t;
-    while (s.clock.t - start < 4 * 60 * MIN - 30_000) {
+    while (s.clock.t - start < 60 * MIN - 30_000) {
       s.clock.t += 30_000;
-      for (const who of [b.host, b.guest]) assert.equal((await s.call('GET', '/api/signals?after=0', { token: who.credential })).status, 200);
+      for (const who of [b.host, b.guest]) {
+        const poll = await s.call('GET', '/api/signals?after=0', { token: who.credential });
+        assert.equal(poll.status, 200);
+        assert.equal(poll.body.room.callEndsAt, start + 60 * MIN);
+        assert.equal(poll.body.room.serverNow, s.clock.t);
+      }
     }
-    s.clock.t += 31_000;
+    s.clock.t += 30_000;
     assert.equal((await s.call('GET', '/api/signals?after=0', { token: b.host.credential })).status, 401);
     assert.equal((await s.call('GET', '/api/signals?after=0', { token: b.guest.credential })).status, 401);
     s.clock.t += 61 * MIN;

@@ -6,7 +6,7 @@
 .seasonal { display: none; }
 
 /* The familiar landing page remains intact if the calendar or artwork is unavailable. */
-html:where([data-theme]:not([data-theme="classic"])) body[data-view="landing"] {
+html:where([data-theme]:not([data-theme="classic"])) body {
   --sky: #03292a;
   --ink: #fff9e9;
   --gold: #ffda90;
@@ -22,7 +22,7 @@ html:where([data-theme]:not([data-theme="classic"])) body[data-view="landing"] {
   --heading: 5.65vw;
   --column: 43%;
 }
-html[data-theme=newyear] body[data-view=landing] {
+html[data-theme=newyear] body {
   --sky: #111535;
   --soft: #efedff;
   --berry: #4f3e96;
@@ -35,7 +35,7 @@ html[data-theme=newyear] body[data-view=landing] {
   --heading: 4.95vw;
   --column: 40%;
 }
-html[data-theme=valentine] body[data-view=landing] {
+html[data-theme=valentine] body {
   --sky: #ffe0dc;
   --ink: #631433;
   --gold: #a0163c;
@@ -50,7 +50,7 @@ html[data-theme=valentine] body[data-view=landing] {
   --heading: 3.72vw;
   --column: 40%;
 }
-html[data-theme=mothers] body[data-view=landing] {
+html[data-theme=mothers] body {
   --sky: #fff0cd;
   --ink: #313e21;
   --gold: #963147;
@@ -64,6 +64,21 @@ html[data-theme=mothers] body[data-view=landing] {
   --hm-ink-soft: #42563c;
   --heading: 4.05vw;
   --column: 40%;
+}
+html[data-theme=easter] body {
+  --sky:#dbf3e7; --ink:#342745; --soft:#433152; --gold:#643473; --accent:#815092;
+  --shade:#442164; --berry:#693174; --mist:#efe5f5; --wash:#e1f1e6; --heading:5.25vw; --column:40%;
+}
+html[data-theme=july] body {
+  --sky:#102658; --ink:#fff; --soft:#f1f5ff; --gold:#ffe1ab; --mist:#e7efff; --heading:5.3vw; --column:39%;
+}
+html[data-theme=halloween] body {
+  --sky:#2c0b31; --ink:#fff4de; --soft:#f8eaff; --gold:#ffbf67; --accent:#94436c;
+  --shade:#4e1652; --berry:#722056; --mist:#f6ebff; --wash:#ffefda; --heading:4.6vw; --column:39%;
+}
+html[data-theme=thanksgiving] body {
+  --sky:#ffe8c2; --ink:#542317; --soft:#622e17; --gold:#872519; --accent:#ad3b24;
+  --shade:#752312; --berry:#932b14; --mist:#f5e8cb; --wash:#fce7d1; --heading:4.05vw; --column:40%;
 }
 [data-theme]:not([data-theme=classic]) [data-view=landing] {
   & .seasonal { display: block; }
@@ -131,8 +146,6 @@ html[data-theme=mothers] body[data-view=landing] {
   & .steps li:nth-child(2)::before { background: var(--wash); color: var(--berry); }
   & #install-guide { background: var(--wash); }
   & .privacy-section { background: var(--mist); }
-  & .site-footer { background: var(--sky); color: var(--ink); border-top: 1px solid #b790584f; }
-  & .site-footer a { color: var(--gold); }
   & .source, & .version { color: var(--soft); }
   & #note {
     background: linear-gradient(145deg,#fffdf7,var(--wash));
@@ -179,8 +192,8 @@ html[data-theme=mothers] body[data-view=landing] {
   color: white; border: 1px solid #fff9; border-radius: 50%; background: #111c24ae;
 }
 .motion[hidden], .motion:not(.paused) path+path, .motion.paused path:first-child { display: none; }
-:is([data-theme=mothers],[data-theme=valentine],[data-theme=newyear]) .scene::after {
-  background: linear-gradient(90deg, transparent 22%, color-mix(in srgb, var(--sky) 87%, transparent) 35%, transparent 47%);
+:is([data-theme=mothers],[data-theme=valentine],[data-theme=newyear],[data-theme=easter],[data-theme=july],[data-theme=halloween],[data-theme=thanksgiving]) .scene::after {
+  background: linear-gradient(90deg, transparent 19%, color-mix(in srgb, var(--sky) 95%, transparent) 34%, transparent 47%);
   mask-image: linear-gradient(transparent 25%,black 49% 84%,transparent 94%);
 }
 @media (min-width:1841px) {
@@ -199,7 +212,7 @@ html[data-theme=mothers] body[data-view=landing] {
   [data-theme]:not([data-theme=christmas]) #season-art {
     object-position: right; object-fit: fill;
   }
-  .scene::after, :is([data-theme=mothers],[data-theme=valentine],[data-theme=newyear]) .scene::after {
+  .scene::after, :is([data-theme=mothers],[data-theme=valentine],[data-theme=newyear],[data-theme=easter],[data-theme=july],[data-theme=halloween],[data-theme=thanksgiving]) .scene::after {
     background: linear-gradient(90deg,var(--sky) 32%,transparent 49%); mask-image: linear-gradient(black 84%,transparent);
   }
 }

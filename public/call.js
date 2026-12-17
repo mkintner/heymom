@@ -1,5 +1,8 @@
-import { createCallMedia } from "./media.js?v=0.5.1";
+import { createCallMedia } from "./media.js?v=0.6.0";
 
+
+import { bindChatTools, revealChat } from "./chat-tools.js?v=0.6.0";
+import { attachClocks } from "./clocks.js?v=0.6.0";
 
 const root = document.querySelector("#call-root");
 const form = document.querySelector("#join-form");
@@ -34,8 +37,17 @@ function setJoinError(message) {
 function mount() {
   root.innerHTML = `
     <main class="call-panel" aria-labelledby="call-title">
+      <div class="call-top">
       <h1 id="call-title" tabindex="-1">Connecting to your call</h1>
       <p data-part="status" role="status"></p>
+      <div class="call-options">
+        <label class="clock-setting">My time zone
+          <select data-part="time-zone" aria-label="Your time zone"></select>
+        </label>
+        <span class="call-count" data-part="remaining" hidden></span>
+        <span class="visually-hidden" data-part="warning" role="status"></span>
+      </div>
+      </div>
       <div data-part="code-box" hidden>
         <p>Read this code aloud to the person you want to call.</p>
         <p class="call-code" data-part="code"></p>
@@ -50,26 +62,36 @@ function mount() {
       </div>
       <p class="call-error" data-part="error" role="alert"></p>
       <audio data-part="audio" autoplay></audio>
-      <button type="button" class="call-expand" data-action="expand" hidden>Full screen</button>
       <div class="call-workspace" data-part="workspace" hidden>
         <div class="call-stage" data-part="stage">
           <div class="call-cameras" data-part="cameras" hidden>
-            <video data-part="local-camera" aria-label="Your camera preview" autoplay playsinline muted hidden></video>
-            <video data-part="remote-camera" aria-label="Other caller’s camera" autoplay playsinline muted hidden></video>
+            <div class="camera-tile" data-part="local-tile" hidden>
+              <video data-part="local-camera" aria-label="Your camera preview" autoplay playsinline muted hidden></video>
+              <span class="video-time" data-part="local-clock" hidden></span>
+            </div>
+            <div class="camera-tile" data-part="remote-tile" hidden>
+              <video data-part="remote-camera" aria-label="Other caller’s camera" autoplay playsinline muted hidden></video>
+              <span class="video-time" data-part="remote-clock" hidden></span>
+            </div>
           </div>
           <video class="call-screen" data-part="screen" aria-label="Shared screen" autoplay playsinline muted hidden></video>
           <video class="call-screen" data-part="local-screen" aria-label="Your shared screen" autoplay playsinline muted hidden></video>
           <p data-part="no-video">Turn on your camera or share your screen.</p>
         </div>
         <aside class="call-chat" data-part="chat" aria-labelledby="chat-heading" hidden>
-          <h2 id="chat-heading">Chat</h2>
+          <div class="chat-title">
+            <h2 id="chat-heading">Chat</h2>
+            <button type="button" data-action="close-chat" aria-label="Close chat">×</button>
+          </div>
           <div class="call-messages" data-part="messages" role="log" aria-label="Messages" tabindex="0"></div>
           <form data-part="chat-form">
-            <label for="call-message">Message</label>
+            <label class="visually-hidden" for="call-message">Message</label>
             <textarea id="call-message" rows="2" maxlength="2000" placeholder="Type a message or paste a picture"></textarea>
             <input type="file" data-part="chat-file" aria-label="Choose a picture" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
-            <button type="button" data-action="picture">Add picture</button>
-            <button type="submit" data-action="send">Send</button>
+            <div class="chat-actions">
+              <button type="button" data-action="picture">Add picture</button>
+              <button type="submit" data-action="send">Send</button>
+            </div>
             <p data-part="chat-status" role="status"></p>
           </form>
         </aside>
@@ -84,6 +106,7 @@ function mount() {
         <button type="button" data-action="fullscreen" hidden>Full screen</button>
         <button type="button" class="call-leave" data-action="leave">End call</button>
       </div>
+      <div class="call-credit">Developed by <a href="https://cnerd.ai/" target="_blank" rel="noopener noreferrer">CNERD.ai</a></div>
     </main>
   `;
   root.hidden = false;
@@ -228,6 +251,8 @@ function render(current) {
   say(button("camera"), mediaState.cameraOn ? "Turn camera off" : "Turn camera on");
   part("remote-camera").hidden = !active || !mediaState.remoteCameraOn;
   part("local-camera").hidden = !active || !mediaState.cameraOn;
+  part("local-tile").hidden = part("local-camera").hidden;
+  part("remote-tile").hidden = part("remote-camera").hidden;
   const canShare = typeof navigator.mediaDevices?.getDisplayMedia === "function";
   button("share").hidden = !active || !current.micReady || !canShare;
   say(part("no-video"), canShare ? "Turn on your camera or share your screen." : "Turn on your camera to say hello.");
@@ -243,9 +268,10 @@ function render(current) {
   part("local-screen").hidden = !active || !mediaState.sharing;
   part("no-video").hidden = Boolean(mediaState.cameraOn || mediaState.remoteCameraOn || sharer);
   button("chat").hidden = !active;
-  for (const name of ["expand", "fullscreen"]) button(name).hidden = !active || !document.fullscreenEnabled;
+  button("fullscreen").hidden = !active || !document.fullscreenEnabled;
   button("send").disabled = !mediaState.chatReady;
   button("picture").disabled = !mediaState.chatReady;
+  current.snapshots?.setReady(mediaState.chatReady, mediaState.sharing || current.sharePending);
 }
 
 function connectionMessage({ mediaState, sharer, role }) {
@@ -255,9 +281,38 @@ function connectionMessage({ mediaState, sharer, role }) {
   return audio;
 }
 
+const timeUp = "Your one-hour call has ended. Start a new video call and share the new code to reconnect.";
+
+// This limit follows the server's admission clock. Local clock skew, polling and
+// reconnects must never extend a session, even when signaling goes offline.
+function setDeadline(current, room) {
+  if (room.state !== "active" || !Number.isFinite(room.callEndsAt) || !Number.isFinite(room.serverNow)) return;
+  const left = Math.max(0, Math.min(3600000, room.callEndsAt - room.serverNow));
+  current.deadline = Math.min(current.deadline ?? Infinity, performance.now() + left);
+  if (current.timer) return;
+  const tick = () => {
+    if (current.ended || current !== session) return;
+    const ms = current.deadline - performance.now();
+    if (ms <= 0) return end(current, timeUp);
+    const seconds = Math.ceil(ms / 1000);
+    const countdown = part("remaining");
+    countdown.hidden = false;
+    countdown.classList.toggle("soon", seconds <= 300);
+    say(countdown, Math.floor(seconds/60) + ":" + String(seconds%60).padStart(2,"0") + " left");
+    const warning = seconds <= 60 ? 1 : seconds <= 300 ? 5 : 0;
+    if (warning && current.warned !== warning) {
+      current.warned = warning;
+      say(part("warning"), warning === 1 ? "One minute left in this call." : "Five minutes left in this call.");
+    }
+    current.timer = setTimeout(tick, Math.min(ms, 1000));
+  };
+  current.timer = setTimeout(tick, 0);
+}
+
 function applyRoom(current, room) {
   if (session !== current) return;
   current.room = room;
+  setDeadline(current, room);
   const other = current.role === "host" ? "guest" : "host";
   const sharer = room.sharer ? room.sharer === current.participantId ? current.role : other : null;
   if (current.sharer !== sharer) {
@@ -292,7 +347,7 @@ async function enableMic(current) {
       current.iceExpiresAt = expiresAt;
       if (session !== current || current.ended) return;
       current.media = createCallMedia({
-        role: current.role, iceServers,
+        role: current.role, iceServers, clocks: current.clocks,
         remoteAudio: part("audio"), remoteDisplay: part("screen"),
         remoteCamera: part("remote-camera"), localCamera: part("local-camera"),
         localDisplay: part("local-screen"), onChat: message => showChat(current, message, false),
@@ -431,6 +486,7 @@ async function poll(current) {
     } catch (error) {
       if (session !== current || current.ended) return;
       if (error.status === 401 || error.status === 410) {
+        if (current.deadline - performance.now() < 1500) return end(current, timeUp);
         end(current, current.role === "guest" && current.room.state !== "active"
           ? "The request was declined or expired. Ask for a new code to try again."
           : "This call has ended.");
@@ -448,7 +504,9 @@ function notifyLeave(current) {
 }
 
 function end(current, message) {
+  if (current.ended) return;
   current.ended = true;
+  clearTimeout(current.timer);
   current.abort.abort();
   current.media?.close();
   if (!message) {
@@ -485,8 +543,7 @@ function showChat(current, message, own) {
   const log = part("messages");
   if (log.children.length >= 50) log.firstElementChild.remove();
   log.append(item);
-  log.scrollTop = log.scrollHeight;
-  if (!own && part("chat").hidden) say(button("chat"), "Chat • New");
+  revealChat(root, item, own);
 }
 
 function bindChat(current) {
@@ -503,6 +560,7 @@ function bindChat(current) {
       return false;
     }
   }
+  current.snapshots = bindChatTools({ root, send, signal: current.abort.signal });
   function sendPicture(file) {
     if (!file) return;
     if (!/^image\/(png|jpeg|webp|gif)$/.test(file.type) || file.size > 1_000_000) {
@@ -524,6 +582,13 @@ function bindChat(current) {
     button("chat").setAttribute("aria-expanded", String(!chat.hidden));
     say(button("chat"), "Chat");
     if (!chat.hidden) input.focus();
+  };
+  button("close-chat").onclick = () => { button("chat").click(); button("chat").focus(); };
+  input.onkeydown = event => {
+    if (event.key === "Enter" && !event.shiftKey && !event.isComposing && matchMedia("(pointer:fine)").matches) {
+      event.preventDefault();
+      part("chat-form").requestSubmit();
+    }
   };
   part("chat-form").onsubmit = event => {
     event.preventDefault();
@@ -548,10 +613,10 @@ function bindFullscreen() {
   const panel = root.querySelector(".call-panel");
   const update = () => {
     const label = document.fullscreenElement === panel ? "Exit full screen" : "Full screen";
-    for (const name of ["expand", "fullscreen"]) say(button(name), label);
+    say(button("fullscreen"), label);
   };
   panel.onfullscreenchange = update;
-  for (const name of ["expand", "fullscreen"]) button(name).onclick = async () => {
+  button("fullscreen").onclick = async () => {
     try {
       if (document.fullscreenElement === panel) await document.exitFullscreen();
       else await panel.requestFullscreen();
@@ -562,6 +627,10 @@ function bindFullscreen() {
 }
 
 function bindControls(current) {
+  current.clocks = attachClocks({
+    local: part("local-clock"), remote: part("remote-clock"),
+    select: part("time-zone"), signal: current.abort.signal,
+  });
   bindChat(current);
   bindFullscreen();
   button("leave").onclick = () => {

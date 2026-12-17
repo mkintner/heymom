@@ -18,6 +18,7 @@ export const DEFAULTS = Object.freeze({
   codeTtlMs: 10 * MINUTE,
   approvalTtlMs: 2 * MINUTE,
   reconnectGraceMs: 90_000,
+  callTtlMs: HOUR,
   roomMaxTtlMs: 4 * HOUR,
   maxRooms: 5000,
   sweepIntervalMs: 15_000,
@@ -48,6 +49,7 @@ const ENV_KEYS = {
   ROOM_CODE_TTL_MS: 'codeTtlMs',
   ROOM_APPROVAL_TTL_MS: 'approvalTtlMs',
   ROOM_RECONNECT_GRACE_MS: 'reconnectGraceMs',
+  ROOM_CALL_TTL_MS: 'callTtlMs',
   ROOM_MAX_TTL_MS: 'roomMaxTtlMs',
   ROOM_MAX_ROOMS: 'maxRooms',
   ROOM_SWEEP_INTERVAL_MS: 'sweepIntervalMs',
@@ -63,7 +65,7 @@ const ENV_LIMIT_KEYS = {
 
 /**
  * Reads optional ROOM_* overrides, which let tests prove expiry in seconds.
- * Values must be positive integers. The code TTL is capped at 10 minutes and cannot be raised.
+ * Values must be positive integers. Codes last at most 10 minutes and calls at most an hour.
  */
 export function roomOptionsFromEnv(env = process.env) {
   const out = { limits: {} };
@@ -179,8 +181,12 @@ class WindowLimiter {
 export function createRoomStore(options = {}) {
   const now = options.now ?? Date.now;
   const cfg = { ...DEFAULTS, ...options, limits: { ...DEFAULTS.limits, ...(options.limits ?? {}) } };
-  // Short-lived pairing is a release requirement, so the code TTL can never exceed the default.
+  // Deployments may shorten pairing and calls but cannot extend these limits.
   cfg.codeTtlMs = Math.min(cfg.codeTtlMs, DEFAULTS.codeTtlMs);
+  for (const key of ['callTtlMs', 'roomMaxTtlMs']) {
+    if (!Number.isSafeInteger(cfg[key]) || cfg[key] <= 0) throw new Error(`${key} must be a positive integer`);
+  }
+  cfg.callTtlMs = Math.min(cfg.callTtlMs, DEFAULTS.callTtlMs);
   const L = cfg.limits;
 
   const emitter = new EventEmitter();
@@ -293,7 +299,9 @@ export function createRoomStore(options = {}) {
   /** Closes the room if any deadline has passed. Returns true if it closed. */
   function expireRoom(room, t) {
     if (room.state === 'closed') return true;
-    if (t - room.createdAt >= cfg.roomMaxTtlMs) return closeRoom(room, 'max_lifetime'), true;
+    if (t - room.createdAt >= cfg.roomMaxTtlMs || (room.state === 'active' && t >= room.callEndsAt)) {
+      return closeRoom(room, 'max_lifetime'), true;
+    }
     if (room.code && t >= room.codeExpiresAt) clearCode(room);
     if (room.state === 'waiting' && t >= room.waitingUntil) return closeRoom(room, 'code_expired'), true;
     for (const p of room.participants.values()) {
@@ -337,6 +345,10 @@ export function createRoomStore(options = {}) {
       })),
       sharer: room.sharer,
     };
+    if (room.state === 'active') {
+      out.callEndsAt = room.callEndsAt;
+      out.serverNow = now();
+    }
     if (participant.role === 'host') {
       out.codeExpiresAt = room.codeExpiresAt;
       if (room.state === 'waiting') out.waitingUntil = room.waitingUntil;
@@ -447,8 +459,11 @@ export function createRoomStore(options = {}) {
       }
       guest.status = 'admitted';
       delete guest.pendingSince;
-        guest.lastSeenAt = now();
-      host.lastSeenAt = now();
+      const admittedAt = now();
+      guest.lastSeenAt = admittedAt;
+      host.lastSeenAt = admittedAt;
+      // Set once. Waiting for approval uses none of the call hour, and reconnects never renew it.
+      room.callEndsAt = Math.min(admittedAt + cfg.callTtlMs, room.createdAt + cfg.roomMaxTtlMs);
       room.state = 'active';
       emit('guest-admitted', { roomId: room.roomId, participantId: guest.participantId });
       return view(room, host);

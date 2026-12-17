@@ -12,16 +12,20 @@ Talk face to face and share a screen. Free for two people, with no account or do
 <p align="center"><a href="#how-to-call-mom">Make a call</a> · <a href="#install-on-a-phone-or-computer">Install the app</a> · <a href="#run-your-own-copy-on-hostinger">Host your own copy</a> · <a href="#help-improve-heymom">Contribute</a> · <a href="#meet-the-makers">Meet the makers</a></p>
 
 <details>
-<summary><strong>Preview all four seasonal cards and the classic homepage</strong></summary>
+<summary><strong>Preview all eight seasonal cards and the classic homepage</strong></summary>
 
 
-The homepage changes with the date on your device. Open **For Mom** to read a little letter. At Christmas, try tapping the snow globe. Use the pause button to stop the animation, or turn on reduced motion in your device settings.
+The homepage and call background change with the date on your device. Open **For Mom** to read a little letter. At Christmas, try tapping the snow globe. Use the pause button to stop the animation, or turn on reduced motion in your device settings.
 
 <p align="center">
   <a href="https://heymom.me/?theme=christmas"><img src="docs/images/christmas.jpg" width="49%" alt="Christmas preview"></a>
   <a href="https://heymom.me/?theme=newyear"><img src="docs/images/newyear.jpg" width="49%" alt="New Year preview"></a>
   <a href="https://heymom.me/?theme=valentine"><img src="docs/images/valentine.jpg" width="49%" alt="Valentine’s Day preview"></a>
+  <a href="https://heymom.me/?theme=easter"><img src="docs/images/easter.jpg" width="49%" alt="Easter preview"></a>
   <a href="https://heymom.me/?theme=mothers"><img src="docs/images/mothers.jpg" width="49%" alt="Mother’s Day preview"></a>
+  <a href="https://heymom.me/?theme=july"><img src="docs/images/july.jpg" width="49%" alt="Fourth of July preview"></a>
+  <a href="https://heymom.me/?theme=halloween"><img src="docs/images/halloween.jpg" width="49%" alt="Halloween preview"></a>
+  <a href="https://heymom.me/?theme=thanksgiving"><img src="docs/images/thanksgiving.jpg" width="49%" alt="Thanksgiving preview"></a>
 </p>
 
 | Preview | When it appears |
@@ -29,7 +33,11 @@ The homepage changes with the date on your device. Open **For Mom** to read a li
 | [Christmas](https://heymom.me/?theme=christmas) | December 1–26 |
 | [New Year](https://heymom.me/?theme=newyear) | December 27–January 31 |
 | [Valentine’s Day](https://heymom.me/?theme=valentine) | February 1–14 |
+| [Easter](https://heymom.me/?theme=easter) | Monday before Easter through Easter Sunday |
 | [Mother’s Day](https://heymom.me/?theme=mothers) | May 1 through the second Sunday in May |
+| [Fourth of July](https://heymom.me/?theme=july) | July 1–4 |
+| [Halloween](https://heymom.me/?theme=halloween) | October 18–31 |
+| [Thanksgiving](https://heymom.me/?theme=thanksgiving) | Seven days ending on the fourth Thursday in November |
 | [Classic HeyMom](https://heymom.me/?theme=classic) | All other dates |
 
 Preview links only change the page you open. [Return to today’s design](https://heymom.me/).
@@ -42,6 +50,12 @@ Preview links only change the page you open. [Return to today’s design](https:
 2. **Mom** — Open the same website, type all six digits and choose **Join call**. Keep any zero at the beginning.
 3. **Son or daughter** — Confirm Mom just asked to join, then choose **Connect**.
 4. **Both of you** — Choose **Enable microphone**, then **Allow**. To see each other, choose **Turn camera on** and allow camera access.
+
+**During the call** you’ll see each person’s local time on their video. Use **Auto time zone** to choose a different zone or hide your time. Only your current time difference from UTC goes to the other person.
+
+**Chat** opens when a message arrives. Choose **Snapshot** to capture a screen or window on a supported computer. On a phone, choose a screenshot you saved. Review the image for private details before clicking **Send snapshot**.
+
+**Calls end one hour after you click Connect.** Both people see the countdown. For more time together, start another call and share the new code.
 
 **Unknown caller?** Choose **Decline**, then **Get a new code**. Call the person back using a number you already know. If you already connected, choose **End call**. Never share your screen, passwords or bank details with an unexpected caller.
 
@@ -94,7 +108,7 @@ bash -ec '
   cd "$HOME"
   read -rp "Your call website (example: call.example.org): " domain
   if ! command -v git >/dev/null; then apt-get update && apt-get install -y git; fi
-  git -c advice.detachedHead=false clone --depth 1 --branch v0.5.1 https://github.com/mkintner/heymom.git heymom
+  git -c advice.detachedHead=false clone --depth 1 --branch v0.6.0 https://github.com/mkintner/heymom.git heymom
   cd heymom
   bash self-host/install.sh "$domain"
 '
@@ -134,6 +148,8 @@ The [contributor guide](CONTRIBUTING.md) walks you through running HeyMom locall
 </p>
 
 At [CNERD.ai](https://cnerd.ai/), we built HeyMom around a question families ask all the time. **“Can you show me what you see?”** A shared screen makes it easier to find a setting or figure out a confusing message together.
+
+We love moms, so we made HeyMom free and open source. You can [support development through the CNERD.ai shop](https://cnerd.ai/shop/donate?app=heymom).
 
 That same idea is at the heart of [Hey! Show.Me](https://heyshow.me/). It lets customers reach your team by chat, video or screen sharing right on your website.
 

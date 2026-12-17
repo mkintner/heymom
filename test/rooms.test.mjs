@@ -412,20 +412,53 @@ test('reconnect grace: credentials survive a short drop, room dies after the gra
   assert.ok(s.events.some(([e, p]) => e === 'room-closed' && p.reason === 'disconnect_timeout'));
 });
 
-test('rooms have a hard maximum lifetime and leave no state behind (L4)', () => {
-  const s = setup();
-  const { hostCred, guestCred } = paired(s);
-  for (let i = 0; i < 4 * 60; i++) {
+test('one hour starts at admission and never renews on polling or reconnect (L4)', () => {
+  const s = setup({ callTtlMs: 4 * 60 * MIN });
+  const { code, host } = s.store.createRoom({ clientKey: 'host' });
+  assert.equal(s.store.getRoomView(host.credential).callEndsAt, undefined);
+  s.clock.advance(MIN);
+  s.store.touch(host.credential);
+  const { guest } = s.store.requestJoin({ code, clientKey: 'guest' });
+  assert.equal(s.store.getRoomView(guest.credential).callEndsAt, undefined);
+  s.clock.advance(MIN);
+  const admission = s.store.approveGuest({ credential: host.credential, participantId: guest.participantId });
+  const deadline = s.clock.now() + 60 * MIN;
+  assert.equal(admission.callEndsAt, deadline);
+  assert.equal(admission.serverNow, s.clock.now());
+  for (let i = 0; i < 59; i++) {
     s.clock.advance(MIN);
-    s.store.touch(hostCred);
-    s.store.touch(guestCred);
+    assert.equal(s.store.touch(host.credential), true);
+    assert.equal(s.store.touch(guest.credential), true);
   }
+  s.clock.advance(MIN - 1);
+  for (const { credential } of [host, guest]) {
+    const view = s.store.getRoomView(credential);
+    assert.equal(view.callEndsAt, deadline);
+    assert.equal(view.callEndsAt - view.serverNow, 1);
+  }
+  s.store.claimShare(guest.credential);
+  s.clock.advance(1);
+  assert.equal(s.store.touch(guest.credential), false);
+  assert.equal(s.store.authenticate(host.credential), null);
+  assert.throws(() => s.store.getRoomView(guest.credential), err('unauthorized'));
   s.store.sweep();
-  assert.equal(s.store.authenticate(hostCred), null);
-  assert.ok(s.events.some(([e, p]) => e === 'room-closed' && p.reason === 'max_lifetime'));
-  s.clock.advance(2 * 60 * MIN);
-  s.store.sweep();
+  assert.deepEqual(s.events.filter(([event]) => event === 'room-closed').map(([, p]) => p.reason), ['max_lifetime']);
   assert.deepEqual(s.store.stats(), { rooms: 0, liveCodes: 0, credentials: 0, pendingRetries: 0, limiterKeys: 0, timers: 0 });
+});
+
+test('shorter deployment and room limits are enforced by the sweep even during a call', () => {
+  assert.throws(() => createRoomStore({ callTtlMs: NaN }));
+  assert.throws(() => createRoomStore({ roomMaxTtlMs: NaN }));
+  for (const options of [{ callTtlMs: 5000 }, { roomMaxTtlMs: 5000 }]) {
+    const s = setup(options);
+    const { hostCred, guestCred } = paired(s);
+    assert.equal(s.store.getRoomView(hostCred).callEndsAt, s.clock.now() + 5000);
+    s.clock.advance(5000);
+    s.store.sweep();
+    assert.equal(s.store.stats().rooms, 0);
+    assert.equal(s.store.authenticate(hostCred), null);
+    assert.equal(s.store.authenticate(guestCred), null);
+  }
 });
 
 test('share lock is exclusive and server-authoritative', () => {
@@ -455,10 +488,12 @@ test('live room cap and global creation limit', () => {
 test('roomOptionsFromEnv reads overrides and rejects junk', async () => {
   const { roomOptionsFromEnv } = await import('../rooms.mjs');
   assert.deepEqual(roomOptionsFromEnv({}), { limits: {} });
-  assert.deepEqual(roomOptionsFromEnv({ ROOM_CODE_TTL_MS: '5000', ROOM_JOIN_PER_MINUTE: '3' }), {
+  assert.deepEqual(roomOptionsFromEnv({ ROOM_CODE_TTL_MS: '5000', ROOM_CALL_TTL_MS: '7000', ROOM_JOIN_PER_MINUTE: '3' }), {
     codeTtlMs: 5000,
+    callTtlMs: 7000,
     limits: { joinPerMinute: 3 },
   });
+  assert.throws(() => roomOptionsFromEnv({ ROOM_CALL_TTL_MS: '0' }));
   assert.throws(() => roomOptionsFromEnv({ ROOM_MAX_ROOMS: '-1' }));
   assert.throws(() => roomOptionsFromEnv({ ROOM_MAX_ROOMS: 'lots' }));
 });

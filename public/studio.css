@@ -1,0 +1,314 @@
+/* The call and footer share the calendar palette. These are the everyday colors. */
+:root {
+  --sky:#fff4ec; --ink:#342441; --soft:#56425f; --gold:#a7204b;
+  --accent:#bc2454; --shade:#82173a; --wash:#fff5e7; --mist:#fae7ed;
+}
+body {
+  --edge:color-mix(in srgb,var(--gold) 33%,transparent);
+  --glaze:color-mix(in srgb,var(--sky) 91%,var(--ink));
+  --glass:color-mix(in srgb,var(--sky) 94%,transparent);
+  --frame:linear-gradient(90deg,var(--glass) 2%,color-mix(in srgb,var(--sky) 80%,transparent) 56%,var(--glass)),var(--scene-art,none) center/cover,var(--sky);
+}
+body .site-footer { color:var(--ink); background:var(--sky); padding:0; border-top:1px solid var(--edge); }
+body .site-footer a { color:var(--gold); text-decoration:none; }
+.site-footer a:hover { text-decoration:underline; }
+.site-footer .footer-inner {
+  max-width:1380px;
+  display:grid;
+  grid-template-columns:auto 1fr;
+  gap:18px 28px;
+  padding-block:34px;
+  font-size:1.05rem;
+  align-items:center;
+}
+.makers,.makers a,.foot-links,.support-mom,.give {display:flex; align-items:center;flex-wrap:wrap;gap:12px;}
+.site-footer .makers a { color:var(--soft);font-size:1rem;gap:8px; }
+.makers img { width:138px; border-radius:8px; transition:transform .18s; }
+.makers a:hover img { transform:translateY(-2px); }
+.support-mom { justify-content:flex-end; line-height:1.35; gap:16px; }
+.support-mom strong {display:block;font:600 1.5rem/1.3 var(--font-display);}
+.site-footer a.give {
+  border:1px solid var(--edge);
+  background:var(--gold); color:var(--sky);
+  padding:10px 21px; border-radius:28px; gap:8px;
+}
+.give span {font-size:1.25rem;}
+.foot-links,.hosting { grid-column:1/-1; }
+.foot-links {gap:8px 26px; border-top:1px solid var(--edge); padding-top:20px;}
+.foot-links .version {margin-left:auto; color:var(--soft);}
+.hosting {color:var(--soft); font-size:.96rem;}
+@media(max-width:1100px){
+  .site-footer .footer-inner {grid-template-columns:1fr;}
+  .support-mom {justify-content:space-between;}
+}
+@media(max-width:620px) {
+  .site-footer .footer-inner {padding-block:26px;}
+  .makers {justify-content:space-evenly; gap:6px;}
+  .makers a {flex-direction:column;}
+  .makers img {width:min(38vw,132px);}
+  .support-mom {flex-wrap:nowrap; font-size:1rem;}
+  .site-footer a.give {padding:8px 14px;}
+  .foot-links .version {margin-left:0;}
+}
+
+/* The waiting room keeps the seasonal illustration visible. */
+body[data-view=call] {color:var(--ink); background:var(--sky);}
+[data-view=call] .site-header {background:var(--sky);border-bottom:1px solid var(--edge);}
+[data-view=call] .header-inner { min-height:66px; padding-block:6px; }
+[data-view=call] .brand {color:var(--ink); font-size:1.65rem;}
+[data-view=call] .brand b {color:var(--gold);}
+[data-view=call] #call-root {
+  background:linear-gradient(90deg,var(--sky),transparent 66%),var(--scene-art,none) center right/cover;
+  padding:clamp(24px,5vw,80px) max(4vw,(100vw - 82rem)/2);
+  min-height:68dvh;
+  display:grid;
+  align-items:center;
+}
+.call-panel:not(.call-active) {
+  width:min(100%,36rem); margin:0;
+  padding:clamp(20px,3.5vw,44px);
+  box-shadow:0 14px 54px #100b201f;
+  background:#fffdf6; border:3px double #caa469;
+}
+.call-panel:not(.call-active) h1 {font-size:clamp(2rem,3vw,3rem);color:var(--hm-ink);}
+.call-panel:not(.call-active) .call-options,.call-credit { display:none; }
+.call-panel .call-code {color:var(--berry);font-size:clamp(2rem,5vw,3.8rem);text-align:center;background:var(--wash);border-radius:18px;}
+.call-panel:not(.call-active) .call-controls { margin-top:.6rem; }
+.call-panel:not(.call-active) [data-part=approval] {padding-top:.8rem;}
+.call-panel:not(.call-active) button[data-action=approve] {background:var(--accent);border-color:var(--accent);}
+.call-error:empty { display:none; }
+.call-error { background:#fff1ef; padding:6px 12px; border-radius:10px; margin:0; }
+.call-panel h1:focus { outline:none; }
+.call-panel button {transition:filter .14s,background .14s;}
+.call-panel button:hover:enabled {filter:brightness(.93);}
+.call-panel button:focus-visible,.call-panel select:focus-visible,.call-panel textarea:focus-visible {outline:3px solid #e4a033;outline-offset:2px;}
+@media(max-width:760px) {
+  [data-view=call] #call-root {padding:22vw 4vw 18px;background-position:top right;background-size:cover,148% auto;background-repeat:no-repeat;}
+  .call-panel:not(.call-active) {margin:auto;}
+}
+
+.call-cameras video[data-part=local-camera] {transform:scaleX(-1);}
+.call-messages {flex:1;overflow:auto;overflow-wrap:anywhere;}
+.call-messages strong,.call-chat textarea {display:block;}
+.call-chat textarea {width:100%;font:inherit;}
+.call-messages img {max-height:16rem;max-width:100%;object-fit:contain;}
+/* Active calls use the whole available viewport. Only the stage and log shrink. */
+body:has(.call-active) .site-header {display:none;}
+body:has(.call-active) #call-root { display:block; padding:0;min-height:0;background:none; }
+body:has(.call-active) .site-footer .footer-inner {
+  display:flex; justify-content:center; gap:8px 24px; padding:6px 12px;
+  min-height:50px; font-size:.94rem;
+}
+body:has(.call-active) .site-footer :is(.foot-links,.hosting,.support-mom div) {display:none;}
+body:has(.call-active) .makers a {font-size:.93rem; flex-direction:row;}
+body:has(.call-active) .makers img {width:108px;}
+body:has(.call-active) .site-footer a.give {font-size:.94rem; padding:1px 12px;}
+.call-panel.call-active {
+  box-sizing:border-box;
+  display:flex; flex-direction:column; gap:10px;
+  width:100%; margin:0; max-width:none;
+  height:calc(100vh - 51px); height:calc(100dvh - 51px);
+  min-height:420px;
+  padding:10px clamp(10px,1.3vw,24px);
+  border:0; border-radius:0;
+  color:var(--ink); background:var(--frame);
+}
+.call-active:fullscreen {
+  min-height:0; height:100%; padding-bottom:5px;
+  overflow:auto; background:var(--frame);
+}
+.call-active:fullscreen .call-credit {display:block; text-align:center;font-size:.9rem;line-height:1.2;color:var(--soft);}
+.call-credit a {color:var(--gold); font-weight:bold;}
+.call-active .call-top,.call-options,.clock-setting,.chat-title,.chat-actions,.snapshot-controls {display:flex;align-items:center;gap:12px;}
+.call-active .call-top {flex-wrap:wrap; gap:6px 16px;}
+.call-active h1 {
+  display:flex;align-items:center; gap:8px;
+  color:var(--ink); padding:0; margin:0; font-size:clamp(1.4rem,1.8vw,1.9rem);
+  letter-spacing:-.04em;
+}
+.call-active h1::before {content:""; width:34px; height:34px; background:url('/assets/icons/phone-heart.svg') center/cover; border-radius:12px; transform:rotate(-7deg);}
+.call-active [data-part=status] { margin:0; color:var(--soft); font-size:1.05rem; line-height:1.25; flex:1; }
+.call-options {margin-left:auto;}
+.clock-setting { font-size:.9rem; gap:6px; }
+.clock-setting select,.call-count {
+  background:var(--glass);
+  color:var(--ink); font:inherit; padding:7px 11px; max-width:14rem;
+  border:1px solid var(--edge); border-radius:10px;
+}
+.clock-setting select { width:clamp(9rem,14vw,14rem);cursor:pointer; min-height:38px; }
+.clock-setting option { color:#19202d; background:white; }
+.call-count { color:var(--gold); font-variant-numeric:tabular-nums; font-size:1rem; font-weight:700; line-height:1.35;white-space:nowrap; }
+.call-count.soon { background:#a71d35; color:white; }
+.call-workspace {flex:1;min-height:0;display:flex; flex-wrap:nowrap; gap:12px;}
+.call-stage {
+  position:relative;display:flex;flex:1; height:auto; min-height:0; min-width:0;
+  border-radius:20px; padding:5px;gap:5px; overflow:hidden;
+  background:color-mix(in srgb,var(--sky) 66%,#0d1020);
+  border:1px solid var(--edge);
+  box-shadow:0 3px 14px #05161729;
+}
+.call-stage:has([data-part=no-video]:not([hidden])) {
+  background:linear-gradient(90deg,var(--sky) 0%,transparent 65%),var(--scene-art,none) right center/cover,var(--glaze);
+}
+.call-stage > [data-part=no-video] {
+  max-width:min(44%,28rem);
+  margin:auto auto auto 4%; padding:18px; background:var(--glass);
+  border-radius:20px; color:var(--ink); font-size:clamp(1.1rem,1.4vw,1.5rem);
+  text-wrap:balance;
+}
+.call-stage > [data-part=no-video]::before {
+  content:var(--greeting,"Hey, Mom!"); display:block; font:400 clamp(2rem,3.6vw,5rem)/1.15 'Great Vibes',Georgia,serif;
+  color:var(--gold); margin-bottom:12px;
+}
+.call-cameras {display:flex;flex:1;min-width:0;flex-direction:row;gap:5px;min-height:0;}
+.camera-tile {
+  position:relative; flex:1;min-width:0;min-height:0;
+  border-radius:15px; overflow:hidden;
+  background:linear-gradient(140deg,#0c1419,#070b10);
+}
+.call-stage .call-cameras .camera-tile video,.call-stage .call-screen {
+  display:block; width:100%; height:100%; min-width:0; min-height:0; object-fit:contain; background:transparent;
+}
+.call-stage .call-screen { min-height:0; background:#080c10; flex:1 1 0; width:0; border-radius:14px; }
+.call-stage:has(.call-screen:not([hidden])) .call-cameras {flex-direction:column;flex:0 0 29%;}
+.video-time {
+  position:absolute; left:10px; bottom:10px; max-width:calc(100% - 16px);
+  padding:4px 11px; border-radius:10px; background:#06101bd9; color:#fff;
+  font-size:clamp(.86rem,1vw,1.07rem);font-weight:700;letter-spacing:.01em;
+  font-variant-numeric:tabular-nums;pointer-events:none;
+}
+.call-panel .call-toolbar {gap:8px; margin:0;justify-content:center;}
+.call-panel .call-toolbar button {
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  padding:8px clamp(10px,1.05vw,20px);min-height:45px;
+  color:var(--ink); border:1px solid var(--edge);background:var(--glaze);
+  border-radius:14px;
+  font-size:clamp(1rem,1.12vw,1.19rem);line-height:1.18;
+}
+.call-panel .call-toolbar button:is(:hover:enabled,[aria-expanded=true],.is-muted,[data-action=mic]) {
+  color:var(--sky);background:var(--gold);filter:none;
+}
+.call-toolbar button::before {
+  content:""; display:block; width:19px; height:19px; flex-shrink:0;
+  background:currentColor;mask:var(--symbol) center/contain no-repeat;
+}
+.call-toolbar [data-action=camera] {--symbol:url('/assets/icons/call-camera.svg');}
+.call-toolbar [data-action=mute],.call-toolbar [data-action=mic],.call-toolbar [data-action=play] {--symbol:url('/assets/icons/call-mic.svg');}
+.call-toolbar [data-action=share] {--symbol:url('/assets/icons/call-share.svg');}
+.call-toolbar [data-action=chat] {--symbol:url('/assets/icons/call-chat.svg');}
+.call-toolbar [data-action=fullscreen] {--symbol:url('/assets/icons/call-expand.svg');}
+.call-panel .call-toolbar .call-leave {
+  --symbol:url('/assets/icons/call-end.svg');
+  color:white;background:#b7203b; border-color:#ee7388;
+}
+.call-panel .call-toolbar .call-leave:hover:enabled {background:#931328;color:white;}
+.call-chat {
+  display:flex;flex-direction:column;flex:0 0 clamp(315px,24vw,430px);width:auto;min-height:0; max-height:none; max-width:none;
+  padding:0;overflow:hidden; border-radius:20px; color:#25202d;
+  border:1px solid var(--edge); background:#fffdf9;
+  box-shadow:0 3px 14px #0516171a;
+}
+.chat-title {
+  justify-content:space-between;
+  padding:7px 14px;
+  border-bottom:1px solid var(--edge);
+  background:linear-gradient(90deg,var(--sky) 10%,transparent 65%,var(--sky) 100%), var(--scene-art,none) right 94% / 100% auto,var(--sky); color:var(--ink);
+}
+.chat-title h2 {font-size:1.55rem;margin:0;}
+.call-panel .chat-title button {border:0; background:var(--glass); min-height:36px; width:36px; padding:0; font-size:1.65rem; color:inherit; line-height:1;}
+.call-messages {margin:0; padding:12px; min-height:0; overscroll-behavior:contain; }
+.call-messages:empty::before {content:"Send a hello or share a picture.";display:block;text-align:center;color:#665b64;font-size:1rem; margin-top:1rem;}
+.call-messages p {
+  font-size:1.09rem; line-height:1.35; width:fit-content; max-width:92%; margin:0 0 10px;
+  border-radius:16px 16px 16px 4px; padding:9px 14px; background:var(--mist);white-space:pre-wrap;
+}
+.call-messages p[data-sender=you] {margin-left:auto; border-radius:16px 16px 4px 16px; background:var(--wash);}
+.call-messages strong {font-size:.85rem;margin-bottom:3px; color:var(--berry);}
+.call-messages img {border-radius:8px;}
+[data-part=chat-form] {padding:10px;background:white;border-top:1px solid #0002;}
+.call-chat textarea {font-size:1.05rem; line-height:1.32; border:1px solid #958991;border-radius:10px;padding:9px;resize:none; margin:0 0 8px;}
+.chat-actions,.snapshot-controls {gap:6px;}
+.call-panel .chat-actions button,.call-panel .snapshot-controls button {
+  flex:1 1 auto; padding:6px; font-size:1rem; line-height:1.18; color:var(--hm-ink);
+  border:1px solid #0002; border-radius:10px; background:var(--mist); min-height:42px;
+}
+.call-panel .chat-actions [data-action=send],.call-panel .snapshot-controls [data-action=send-snapshot] {
+  background:var(--berry);color:white;
+}
+[data-part=chat-status]:empty { display:none; }
+.call-chat [data-part=chat-status],#snapshot-hint {font-size:.95rem;line-height:1.2;margin:6px 0 0;}
+.snapshot-review {width:min(640px,94vw);border-radius:24px;border:1px solid var(--edge);background:#fffdf8;color:#272430;padding:20px;max-height:94dvh;overflow:auto;}
+.snapshot-review::backdrop {background:#040b16c9;}
+.snapshot-review img {max-height:50dvh;object-fit:contain;margin:12px auto;}
+.snapshot-review h2 {font-size:1.55rem;}
+.snapshot-review p {font-size:1rem;}
+@media(max-width:960px){
+  .call-panel .call-toolbar button {padding:6px 10px; gap:5px; font-size:.97rem; flex:0 1 auto;}
+  .call-panel .call-toolbar {gap:5px;}
+  .clock-setting {font-size:0;}
+  .clock-setting select {font-size:.92rem;}
+  .call-active .call-top {gap:6px;}
+  .call-active [data-part=status] {font-size:.94rem;}
+}
+@media(max-width:720px) and (orientation:portrait), (max-width:560px) {
+  body:has(.call-active) .site-footer {display:none;}
+  .call-panel.call-active {height:100dvh;min-height:465px;padding:7px;gap:6px;}
+  .call-credit {display:block;text-align:center;font-size:.83rem;line-height:1.12;}
+  .call-active .call-top h1 {font-size:1.15rem;}
+  .call-active h1::before {width:27px;height:27px;}
+  .call-active .call-top {gap:4px;}
+  .call-options {gap:4px;}
+  .clock-setting select,.call-count {font-size:.83rem;min-height:33px;padding:4px 5px;}
+  .clock-setting select {width:clamp(100px,30vw,140px);}
+  .call-active [data-part=status] {order:3;flex:0 0 100%; font-size:.88rem;text-align:center;}
+  .call-workspace {flex-direction:column;gap:5px;}
+  .call-stage,.call-chat {width:100%;min-height:0;border-radius:15px;}
+  .call-chat { flex:1 1 52%;min-height:205px; }
+  .call-stage {flex:1 1 50%;padding:3px;}
+  .call-stage > [data-part=no-video] { max-width:90%;margin:auto auto 10px; padding:6px 12px; font-size:1rem;}
+  .call-stage > [data-part=no-video]::before { display:none; }
+  .call-stage .call-cameras {flex-direction:column;}
+  .call-workspace:has(.call-chat:not([hidden])) .call-cameras {flex-direction:row;}
+  .call-stage:has(.call-screen:not([hidden])) {flex-direction:column-reverse;}
+  .call-stage:has(.call-screen:not([hidden])) .call-cameras {flex-direction:row; flex:0 0 30%;}
+  .call-stage .call-screen {width:100%;height:0;}
+  .video-time {font-size:.75rem;left:3px;bottom:3px;padding:2px 5px;}
+  .call-panel .call-toolbar button {flex:1 1 29%; min-height:43px; font-size:.9rem; padding:4px;gap:4px;}
+  .call-toolbar button::before {width:15px;height:15px;}
+  .call-panel .call-toolbar button[data-action=mic] { flex:2; }
+  .call-chat textarea {height:40px; margin-bottom:4px; }
+  .call-messages { padding:5px 8px; }
+  .call-messages p {font-size:1rem;margin-bottom:4px;padding:5px 10px;}
+  .chat-title {padding:0 10px;}
+  .chat-title h2 {font-size:1.22rem;}
+  [data-part=chat-form] {padding:5px;}
+  .call-panel .chat-actions button {min-height:38px;}
+}
+@media(max-height:540px) and (min-width:561px){
+  body:has(.call-active) .site-footer {display:none;}
+  .call-panel.call-active {height:100dvh;min-height:310px; padding:4px 7px;gap:4px;}
+  .call-active h1 {font-size:1.1rem;}
+  .call-active .call-top h1::before {width:22px;height:22px;}
+  .call-panel .call-toolbar button {font-size:.85rem; padding:4px; min-height:38px;flex:1;}
+  .call-toolbar button::before {display:none;}
+  .call-chat {flex-basis:265px;}
+  .chat-title {padding:0 8px;}
+  .call-chat textarea {height:38px;margin:0 0 4px;}
+  [data-part=chat-form] {padding:4px;}
+  .call-panel .chat-actions button {min-height:36px;font-size:.89rem;}
+  .call-stage .call-cameras {flex-direction:row;}
+  .call-stage:has(.call-screen:not([hidden])) {flex-direction:row;}
+}
+
+@media(max-width:360px) {
+  .call-toolbar button::before {display:none;}
+  .call-panel .call-toolbar button {font-size:.83rem;min-height:39px;}
+  .call-active h1::before {display:none;}
+  .clock-setting select {width:117px;}
+  .call-panel .chat-actions button {font-size:.9rem;}
+}
+@media(min-width:721px) and (max-width:960px) and (orientation:portrait) {
+  .call-cameras {flex-direction:column;}
+}
+.call-stage:has(.call-screen:not([hidden])) .call-cameras .camera-tile video {width:100%;height:100%;}
+.call-panel .chat-actions button {white-space:nowrap;}

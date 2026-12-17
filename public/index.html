@@ -33,15 +33,16 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="HeyMom">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/phone-heart-180.png">
-  <link rel="manifest" href="/assets/icons/site.webmanifest?v=0.5.1">
+  <link rel="manifest" href="/assets/icons/site.webmanifest?v=0.6.0">
 
   <link rel="preload" href="/assets/fonts/atkinson-hyperlegible-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/fraunces-600.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/site.css?v=0.5.1">
-  <link rel="stylesheet" href="/call.css?v=0.5.1">
+  <link rel="stylesheet" href="/site.css?v=0.6.0">
+  <link rel="stylesheet" href="/call.css?v=0.6.0">
 
-  <link rel="stylesheet" href="/seasons.css?v=0.5.1">
-  <script type="module" src="/seasons.js?v=0.5.1"></script>
+  <link rel="stylesheet" href="/seasons.css?v=0.6.0">
+  <link rel="stylesheet" href="/studio.css?v=0.6.0">
+  <script type="module" src="/seasons.js?v=0.6.0"></script>
 
   <script type="application/ld+json">
   {
@@ -52,11 +53,11 @@
     "applicationCategory": "CommunicationApplication",
     "operatingSystem": "iOS, Android, Windows, macOS, Linux",
     "description": "Browser calls with two-way voice and turn-taking screen sharing, joined with a six-digit code.",
-    "softwareVersion": "0.5.1"
+    "softwareVersion": "0.6.0"
   }
   </script>
-  <script type="module" src="/install.js?v=0.5.1"></script>
-  <script type="module" src="/call.js?v=0.5.1"></script>
+  <script type="module" src="/install.js?v=0.6.0"></script>
+  <script type="module" src="/call.js?v=0.6.0"></script>
 </head>
 <body data-view="landing">
   <a class="skip-link" href="#call-app">Skip to start or join a video call</a>
@@ -292,6 +293,7 @@
           <li><strong>Just the two of you.</strong> Each call allows two people, no more.</li>
           <li><strong>Short-lived codes.</strong> Each code expires quickly and works for one call. The person who started the call clicks <strong>Connect</strong> before anyone joins.</li>
           <li><strong>You choose what to share.</strong> Your camera starts off. Only you can start sharing your screen, and you can stop at any time.</li>
+          <li><strong>Your local time.</strong> We send your time difference to the other caller so they can see your clock. Choose <strong>Hide my time</strong> in the time zone menu to turn it off.</li>
           <li><strong>No recording.</strong> HeyMom.me doesn’t record your calls.</li>
         </ul>
       </div>
@@ -303,6 +305,14 @@
         <details>
           <summary>Is it free?</summary>
           <p>Yes. Calls and the Home Screen app are free.</p>
+        </details>
+        <details>
+          <summary>How long can we talk?</summary>
+          <p>Each call lasts up to one hour from the moment you choose <strong>Connect</strong>. Both people see the time left. To keep talking afterward, start a new video call and share the new code.</p>
+        </details>
+        <details>
+          <summary>How do I send a picture or screenshot?</summary>
+          <p>Open <strong>Chat</strong>. Choose <strong>Add picture</strong> to send a photo, or <strong>Snapshot</strong> to choose a screen or window. On phones, pick a saved screenshot. Check the preview for private details before choosing <strong>Send snapshot</strong>.</p>
         </details>
         <details>
           <summary>Does Mom need to install anything or make an account?</summary>
@@ -340,12 +350,21 @@
 
   <footer class="site-footer">
     <div class="wrap footer-inner">
-      <div>
-        <p>HeyMom.me is made by <a target="_blank" rel="noopener noreferrer" href="https://cnerd.ai/">CNERD.ai</a>, the developers of <a target="_blank" rel="noopener noreferrer" href="https://heyshow.me/">Hey! Show.Me</a>. <a target="_blank" rel="noopener noreferrer" href="https://github.com/mkintner/heyshowme">Hey! Show.Me on GitHub</a></p>
-        <p class="source"><a target="_blank" rel="noopener noreferrer" href="https://github.com/mkintner/heymom">Open-source HeyMom.me on GitHub</a> · <a target="_blank" rel="noopener noreferrer" href="https://github.com/mkintner/heymom#run-your-own-copy-on-hostinger">Host your own copy</a></p>
-        <p class="hosting">Need a server? <a target="_blank" rel="sponsored noopener noreferrer" href="https://www.hostinger.com?REFERRALCODE=CNERDAI">Get a Hostinger VPS</a>. I may earn a commission if you buy hosting through this link.</p>
+      <div class="makers">
+        <a target="_blank" rel="noopener noreferrer" href="https://cnerd.ai/">Developed by <img src="/assets/brand/cnerd-logo.svg" width="132" height="38" alt="CNERD.ai"></a>
+        <a target="_blank" rel="noopener noreferrer" href="https://heyshow.me/">Makers of <img src="/assets/brand/heyshow-logo.svg" width="132" height="38" alt="Hey! Show.Me"></a>
       </div>
-      <p class="version">Web app v0.5.1</p>
+      <div class="support-mom">
+        <div><strong>We love moms.</strong> That’s why HeyMom is free and open source.</div>
+        <a class="give" target="_blank" rel="noopener noreferrer" href="https://cnerd.ai/shop/donate?app=heymom"><span aria-hidden="true">♥</span> Donate</a>
+      </div>
+      <div class="foot-links">
+        <a target="_blank" rel="noopener noreferrer" href="https://github.com/mkintner/heymom">Get HeyMom free on GitHub</a>
+        <a target="_blank" rel="noopener noreferrer" href="https://github.com/mkintner/heymom#run-your-own-copy-on-hostinger">Host your own copy</a>
+        <a target="_blank" rel="noopener noreferrer" href="https://github.com/mkintner/heyshowme">Hey! Show.Me on GitHub</a>
+        <span class="version">Web app v0.6.0</span>
+      </div>
+      <p class="hosting">Need a server? <a target="_blank" rel="sponsored noopener noreferrer" href="https://www.hostinger.com?REFERRALCODE=CNERDAI">Get a Hostinger VPS</a>. I may earn a commission if you buy hosting through this link.</p>
     </div>
   </footer>
 </body>

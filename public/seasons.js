@@ -1,5 +1,29 @@
 // Use the visitor's calendar, including when a sleeping phone wakes in a new season.
 const holidays = {
+  easter: {
+    title: 'Happy Easter,', color: '#dbf3e7',
+    line: 'A little springtime, just for you.',
+    art: 'Mom shows her daughter a hand-painted egg beside a spring basket and bunny.',
+    letter: ['I still think of you whenever I see a bowl of brightly colored eggs.', 'Thanks for always saving the prettiest one for me.'],
+  },
+  july: {
+    title: 'Happy Fourth,', color: '#102658',
+    line: 'Save me a seat for the fireworks.',
+    art: 'Mom and her son share Fourth of July fireworks over a lake by video.',
+    letter: ['Remember how we used to count the seconds between the flash and the boom?', 'I still look over for your reaction to the grand finale.'],
+  },
+  halloween: {
+    title: 'Happy Halloween,', color: '#2c0b31',
+    line: 'You always made it magical.',
+    art: 'Mom in a witch hat laughs with her daughter in cat ears next to a glowing pumpkin.',
+    letter: ['You turned old sheets, buttons and a little imagination into the best costumes on the block.', 'This year, I just want to see your smile.'],
+  },
+  thanksgiving: {
+    title: 'Happy Thanksgiving,', color: '#ffe8c2',
+    line: 'I’m thankful for you.',
+    art: 'Mom shows her son a warm pumpkin pie on a Thanksgiving video call.',
+    letter: ['I know your recipes by heart, but I still call to ask how long the pie needs.', 'Sometimes I just want to hear your voice.'],
+  },
   christmas: {
     title: 'Merry Christmas,', color: '#03292a',
     line: 'The best gift is time together.',
@@ -26,11 +50,30 @@ const holidays = {
   },
 };
 
+// Gregorian Easter Sunday, using the Meeus/Jones/Butcher calendar algorithm.
+function easterSunday(year) {
+  const a = year % 19, b = Math.floor(year/100), c = year % 100;
+  const f = Math.floor((b+8)/25), g = Math.floor((b-f+1)/3);
+  const h = (19*a+b-Math.floor(b/4)-g+15)%30;
+  const l = (32+2*(b%4)+2*Math.floor(c/4)-h-c%4)%7;
+  const m = Math.floor((a+11*h+22*l)/451);
+  const days = h+l-7*m+114;
+  return new Date(year, Math.floor(days/31)-1, days%31+1);
+}
+
 function seasonFor(date) {
   const month = date.getMonth() + 1, day = date.getDate();
   if (month === 12 && day <= 26) return 'christmas';
   if (month === 12 || month === 1) return 'newyear';
   if (month === 2 && day <= 14) return 'valentine';
+  const year = date.getFullYear();
+  const today = new Date(year,month-1,day);
+  const easter = easterSunday(year);
+  if (today >= new Date(year,easter.getMonth(),easter.getDate()-6) && today <= easter) return 'easter';
+  if (month === 7 && day <= 4) return 'july';
+  if (month === 10 && day >= 18) return 'halloween';
+  const fourthThursday = 22 + (11 - new Date(year,10,1).getDay())%7;
+  if (month === 11 && day >= fourthThursday-6 && day <= fourthThursday) return 'thanksgiving';
   const secondSunday = 8 + (7 - new Date(date.getFullYear(), 4, 1).getDay()) % 7;
   if (month === 5 && day <= secondSunday) return 'mothers';
   return 'classic';
@@ -58,6 +101,8 @@ function updateSeason() {
   const holiday = holidays[key];
   $('.hero').setAttribute('aria-labelledby', holiday ? 'season-title' : 'hero-title');
   color.content = holiday?.color || originalColor;
+  root.style.setProperty('--scene-art', holiday ? 'url("/assets/seasons/' + key + '-small.webp")' : 'none');
+  root.style.setProperty('--greeting', holiday ? '"' + holiday.title + ' Mom!"' : '"Hey, Mom!"');
   const copy = holiday ? [holiday.line, 'Free video calls. No sign-up or download.', ...holiday.letter] : original;
   fields.forEach((el,i) => { el.textContent = copy[i]; });
   if (holiday) {
@@ -126,7 +171,7 @@ function draw(now) {
     ctx.setTransform(scale,0,0,scale,0,0);
   }
   ctx.clearRect(0,0,w,h);
-  const key = root.dataset.theme, snow = key === 'christmas', confetti = key === 'newyear';
+  const key = root.dataset.theme, snow = key === 'christmas', confetti = key === 'newyear' || key === 'july';
   if (snow && t - shaken < 3.4) flurry(w,h,t - shaken);
   if (confetti) fireworks(w,h,t);
   const count = Math.min(flakes.length, Math.round((w+250) * (snow ? .09 : .036)));
@@ -140,7 +185,7 @@ function draw(now) {
     ctx.rotate(phase+t*.7);
     ctx.globalAlpha = (w>760 && px<w*.42 ? .27 : .65) * (.7+.3*Math.sin(t*1.7+phase));
     ctx.fillStyle = snow ? '#fff9e7' : confetti ? ['#ffdc82','#c3cbff','#fff2c4'][i%3] :
-      key === 'valentine' ? '#df3761' : ['#f8899d','#fff8ed','#efad49'][i%3];
+      key === 'valentine' ? '#df3761' : key === 'thanksgiving' || key === 'halloween' ? ['#ffaf36','#ce5029','#ef7424'][i%3] : ['#f8899d','#fff8ed','#efad49'][i%3];
     ctx.beginPath();
     if (snow) ctx.arc(0,0,size,0,Math.PI*2);
     else {

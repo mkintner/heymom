@@ -2,7 +2,7 @@
 // Feed signals in cursor order and call start() once the room is approved.
 export function createCallMedia({
   role, iceServers, sendSignal, remoteAudio, remoteDisplay, remoteCamera, localCamera, localDisplay, claimShare, releaseShare,
-  onChat = () => {}, onState = () => {}, onError = () => {},
+  clocks, onChat = () => {}, onState = () => {}, onError = () => {},
 }) {
   const peer = new RTCPeerConnection({ iceServers });
   const host = role === 'host';
@@ -62,9 +62,24 @@ export function createCallMedia({
 
   function setupCameraControl(channel) {
     cameraControl = channel;
-    channel.onopen = () => { sendCameraState(); publish(); };
+    channel.onopen = () => {
+      if (closed) return;
+      sendCameraState();
+      publish();
+      clocks?.connect(offset => {
+        if (closed || channel.readyState !== 'open') return false;
+        try {
+          channel.send('clock:' + (offset ?? 'hide'));
+          return true;
+        } catch { return false; } // Retry on the next clock tick.
+      });
+    };
     channel.onmessage = ({ data }) => {
       if (closed || typeof data !== 'string') return;
+      if (data.startsWith('clock:')) {
+        if (data.length <= 10) clocks?.receive(data.slice(6));
+        return;
+      }
       if (data.startsWith('chat:') || data.startsWith('end:')) {
         incomingChat += data.slice(data.indexOf(':') + 1);
         if (incomingChat.length > 1_400_000) {
@@ -82,8 +97,10 @@ export function createCallMedia({
       publish();
     };
     channel.onclose = () => {
+      if (closed) return;
       remoteCameraOn = false;
-      if (!closed) publish();
+      clocks?.disconnect();
+      publish();
     };
   }
 
@@ -356,17 +373,8 @@ export function createCallMedia({
     camera?.stop();
     camera = undefined;
     remoteCameraOn = false;
-    function sendChat(message) {
-    const payload = JSON.stringify(message);
-    if (cameraControl?.readyState !== 'open' || payload.length > 1_400_000 ||
-        cameraControl.bufferedAmount > 2_000_000) throw new Error('Chat is unavailable.');
-    for (let offset = 0; offset < payload.length; offset += 12000) {
-      const end = offset + 12000 >= payload.length;
-      cameraControl.send((end ? 'end:' : 'chat:') + payload.slice(offset, offset + 12000));
-    }
-  }
-
-  peer.ondatachannel = null;
+    clocks?.disconnect();
+    peer.ondatachannel = null;
     cameraControl?.close();
     peer.ontrack = null;
     peer.onicecandidate = null;

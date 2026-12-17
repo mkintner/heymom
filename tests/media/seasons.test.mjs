@@ -22,8 +22,17 @@ test('seasonal homepage', async t => {
       ['2026-12-01', 'christmas'], ['2026-12-26', 'christmas'],
       ['2026-12-27', 'newyear'], ['2027-01-01', 'newyear'], ['2027-01-31', 'newyear'],
       ['2027-02-01', 'valentine'], ['2027-02-14', 'valentine'], ['2027-02-15', 'classic'],
+      ['2027-03-21', 'classic'], ['2027-03-22', 'easter'],
+      ['2027-03-28', 'easter'], ['2027-03-29', 'classic'],
       ['2027-04-30', 'classic'], ['2027-05-01', 'mothers'],
       ['2027-05-09', 'mothers'], ['2027-05-10', 'classic'],
+      ['2027-06-30', 'classic'], ['2027-07-01', 'july'],
+      ['2027-07-04', 'july'], ['2027-07-05', 'classic'],
+      ['2027-10-17', 'classic'], ['2027-10-18', 'halloween'],
+      ['2027-10-31', 'halloween'], ['2027-11-01', 'classic'],
+      ['2027-11-18', 'classic'], ['2027-11-19', 'thanksgiving'],
+      ['2027-11-25', 'thanksgiving'], ['2027-11-26', 'classic'],
+      ['2029-03-26', 'easter'], ['2029-04-01', 'easter'], ['2029-04-02', 'classic'],
       ['2028-05-14', 'mothers'], ['2028-05-15', 'classic'],
     ]) {
       await page.clock.setFixedTime(date + 'T23:59:59-10:00');
@@ -40,10 +49,12 @@ test('seasonal homepage', async t => {
   await t.test('previews fit phones and keep desktop call controls above the fold', async () => {
     const page = await browser.newPage({ reducedMotion: 'reduce' });
     page.setDefaultTimeout(5000);
-    for (const theme of ['christmas', 'newyear', 'valentine', 'mothers', 'classic']) {
+    for (const theme of ['christmas', 'newyear', 'valentine', 'mothers', 'easter', 'july', 'halloween', 'thanksgiving', 'classic']) {
       await page.setViewportSize({ width: 1280, height: 720 });
       await page.goto(server.url + '/?theme=' + theme);
       assert.equal(await page.locator('html').getAttribute('data-theme'), theme);
+      const donate = page.getByRole('link', { name: 'Donate', exact: true });
+      assert(await donate.evaluate(a => getComputedStyle(a).color !== getComputedStyle(a).backgroundColor), theme);
       if (theme === 'classic') {
         assert(await page.locator('.album').isVisible());
       } else {

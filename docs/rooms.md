@@ -20,7 +20,7 @@ Every method is synchronous. A method returns a plain object or throws a `RoomEr
 | `reissueCode({ credential })` | host, no guest | `{ code, codeExpiresAt }` |
 | `authenticate(credential)` | — | `{ roomId, participantId, role, status }` or `null` |
 | `touch(credential)` | any member | `true`/`false`. Call it on every authenticated request or poll |
-| `getRoomView(credential)` | any member, including a pending guest | `{ roomId, state, you, participants[], sharer, codeExpiresAt?, waitingUntil? }` (the last two only for the host) |
+| `getRoomView(credential)` | any member, including a pending guest | `{ roomId, state, you, participants[], sharer, callEndsAt?, serverNow?, codeExpiresAt?, waitingUntil? }` (the last two only for the host) |
 | `claimShare(credential)` / `releaseShare(credential)` | admitted member, active room | `{ sharer }`. Claim throws `share_busy` |
 | `leave(credential)` | any member | `true`/`false`, idempotent |
 | `closeRoom(credential)` | host | `true` |
@@ -42,7 +42,8 @@ Room `state` is one of `waiting`, `pending`, `active` or `closed`. A participant
 - **Ending.** When either admitted person calls `leave`, the room closes and both credentials die (`participant-left`, then `room-closed`). A pending guest who withdraws does not end the host's room.
 - **Reconnect grace.** A disconnect is not a leave. If an admitted participant does not `touch` within `reconnectGraceMs` (90 s), the room closes with `disconnect_timeout`.
 - **Unjoined rooms.** A room with no guest closes when its code expires (`code_expired`).
-- **Hard lifetime.** Every room closes 4 hours after it is created (`max_lifetime`). Closing removes the room, its codes, credentials and retry entries. Limiter entries are keyed by client, not by room, and are pruned once their window passes.
+- **Call deadline.** Approval starts one hour for both callers. The active room view reports the fixed deadline (`callEndsAt`) and current server time (`serverNow`) as Unix milliseconds. Reconnects never reset the deadline. Continuing after expiry requires a fresh room and code.
+- **Room deadline.** The room also has an absolute lifetime from creation, including time spent waiting and reissuing codes. The earlier of the two deadlines ends the room (`max_lifetime`). Closing removes the room, its codes and both credentials. Rate limits expire separately.
 - **Lazy expiry.** Every credential lookup enforces expiry, so deadlines hold even between sweeps.
 
 ## Limits (per `clientKey`; Signaling must pass the trusted client address)
@@ -57,7 +58,8 @@ Room `state` is one of `waiting`, `pending`, `active` or `closed`. A participant
 | Code TTL | 10 min, which is also the ceiling | `ROOM_CODE_TTL_MS` |
 | Approval TTL | 2 min | `ROOM_APPROVAL_TTL_MS` |
 | Reconnect grace | 90 s | `ROOM_RECONNECT_GRACE_MS` |
-| Max room lifetime | 4 h | `ROOM_MAX_TTL_MS` |
+| Max call duration from approval | 60 min, which is also the ceiling | `ROOM_CALL_TTL_MS` |
+| Max room lifetime from creation | 4 h | `ROOM_MAX_TTL_MS` |
 | Sweep interval | 15 s | `ROOM_SWEEP_INTERVAL_MS` |
 
 ## Events

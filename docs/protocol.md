@@ -29,6 +29,14 @@ Only the host may approve a pending guest. Denial or withdrawal revokes the
 pending guest’s credential. Either admitted participant hanging up ends the room
 and revokes both credentials. Treat a 401 on polling as the end of that session.
 
+Active room views include `callEndsAt` and `serverNow` in Unix milliseconds for
+both callers. The deadline is set when the host approves the guest. Each call
+lasts up to 60 minutes. Reconnecting or restarting ICE keeps the original
+deadline. Use `callEndsAt - serverNow` for the remaining time so differences
+between device clocks do not change the countdown. Stop all media and close
+the peer connection at the deadline even if polling has failed. To continue,
+start a new room and share its new code.
+
 Signal types are `offer` and `answer` (matching RTCSessionDescriptionInit),
 `candidate` (RTCIceCandidateInit), and `restart` (null, guest to host).
 The host initiates negotiation. Each delivered signal has `id`, `type`,
@@ -63,7 +71,7 @@ Transport errors also include `bad_request`,
 Run `node server.mjs` on Node 22. Serve static assets from `public/`.
 Set `PUBLIC_ORIGIN` to the exact public origin behind a TLS proxy.
 `HOST` defaults to 0.0.0.0, `PORT` to 8080, and `RELEASE_VERSION` to
-0.5.1. Set `TRUST_CF_CONNECTING_IP=1` and `TRUSTED_PROXY_IP` to the exact
+0.6.0. Set `TRUST_CF_CONNECTING_IP=1` and `TRUSTED_PROXY_IP` to the exact
 reverse proxy address seen by the Node socket. Enable this only for restricted
 ingress through a proxy that overwrites CF-Connecting-IP. Other connections
 are limited by their socket address. IPv6 clients share a rate-limit bucket

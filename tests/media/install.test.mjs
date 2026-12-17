@@ -52,8 +52,9 @@ test('installation, footer links and a phone viewing a shared screen', async t =
   await phone.page.setViewportSize({ width: 360, height: 740 });
   await phone.page.evaluate(() => Object.defineProperty(navigator.mediaDevices, 'getDisplayMedia', { value: undefined }));
   const links = await phone.page.locator('footer a').all();
-  assert.equal(links.length, 6);
+  assert.equal(links.length, 7);
   const destinations = await Promise.all(links.map(link => link.getAttribute('href')));
+  assert(destinations.includes('https://cnerd.ai/shop/donate?app=heymom'));
   assert(destinations.includes('https://github.com/mkintner/heyshowme'));
   assert(destinations.includes('https://github.com/mkintner/heymom#run-your-own-copy-on-hostinger'));
   for (const link of links) {
