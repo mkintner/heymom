@@ -1,0 +1,11 @@
+## What gets easier for someone using HeyMom?
+
+<!-- Explain the change and link any related issue. -->
+
+## How did you check it?
+
+<!-- List the tests, devices or browsers you tried and any checks still needed. -->
+
+## Privacy and accessibility
+
+<!-- Mention any changes to permissions, data handling, keyboard access or screen readers. Remove private information from examples, screenshots and logs. -->

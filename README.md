@@ -1,12 +1,15 @@
-<h1 align="center">HeyMom.me</h1>
-<p align="center">Talk face to face and share a screen. Free for two people, with no account or download.</p>
+<p align="center">
+  <a href="https://heymom.me/"><img src="docs/images/heymom-header.svg" width="100%" alt="HeyMom.me"></a>
+</p>
+<p align="center"><strong>Made by <a href="https://cnerd.ai/">CNERD.ai</a>, the team behind <a href="https://heyshow.me/">Hey! Show.Me</a>.</strong><br>
+Talk face to face and share a screen. Free for two people, with no account or download.</p>
 
 [![HeyMom.me homepage with Start a call and the six-digit Join call box](docs/images/heymom.jpg)](https://heymom.me/)
 
 <p align="center">
   <a href="https://heymom.me/"><img src="docs/images/start-call.svg" width="308" alt="Start Your Own Call"></a>
 </p>
-<p align="center"><a href="#how-to-call-mom">Make a call</a> · <a href="#install-on-a-phone-or-computer">Install the app</a> · <a href="#run-your-own-copy-on-hostinger">Host your own copy</a></p>
+<p align="center"><a href="#how-to-call-mom">Make a call</a> · <a href="#install-on-a-phone-or-computer">Install the app</a> · <a href="#run-your-own-copy-on-hostinger">Host your own copy</a> · <a href="#help-improve-heymom">Contribute</a></p>
 
 ## How to call Mom
 
@@ -87,18 +90,30 @@ Open the new HTTPS address on a computer using Wi-Fi and a phone using mobile da
 
 </details>
 
-## Hey! Show.Me
+## Help improve HeyMom
 
-Made by [CNERD.ai](https://cnerd.ai/), the developers of [Hey! Show.Me](https://heyshow.me/). Want to help customers right on your own website? Explore live chat, video and screen sharing for your business.
+Know a simpler way to explain a step? Found a button that’s hard to use on a phone? Feedback, documentation, accessibility improvements and code are all welcome.
+
+[**Share an idea or report a bug**](https://github.com/mkintner/heymom/issues/new) · [**Fork the project**](https://github.com/mkintner/heymom/fork) · [**Send a pull request**](CONTRIBUTING.md)
+
+The [contributor guide](CONTRIBUTING.md) walks you through running HeyMom locally, testing a change and sending it for review. Please keep real call codes, personal details and private logs out of public posts.
+
+## Meet the makers
+
+<p align="center">
+  <a href="https://cnerd.ai/"><img src="docs/images/cnerd-logo.svg" width="43%" alt="CNERD.ai"></a>
+  &nbsp;
+  <a href="https://heyshow.me/"><img src="docs/images/heyshow-logo.svg" width="43%" alt="Hey! Show.Me"></a>
+</p>
+
+At [CNERD.ai](https://cnerd.ai/), we built HeyMom around a question families ask all the time. **“Can you show me what you see?”** A shared screen makes it easier to find a setting or figure out a confusing message together.
+
+That same idea is at the heart of [Hey! Show.Me](https://heyshow.me/). It lets customers reach your team by chat, video or screen sharing right on your website.
 
 [![Explore Hey! Show.Me live video support](docs/images/heyshow.jpg)](https://heyshow.me/)
 
-## Local development
-
-With Node.js 22, run `PUBLIC_ORIGIN=http://localhost:8080 node server.mjs`. Open http://localhost:8080 in two browser sessions. Run `node --test test/*.test.mjs` for the server tests. Browser tests require Chrome and `npm ci --prefix tests/media` before running `node --test qa/privacy/ui.test.mjs`.
-
-The root Compose file is for administrators supplying their own HTTPS proxy and relay. Use the installer above for a complete setup.
+<p align="center"><a href="https://heyshow.me/"><strong>Explore Hey! Show.Me →</strong></a> &nbsp; · &nbsp; <a href="https://cnerd.ai/"><strong>Visit CNERD.ai →</strong></a></p>
 
 ## License
 
-The [Apache 2.0 license](LICENSE) covers code. See the [artwork and font notice](public/assets/ARTWORK-NOTICE.md) for separate terms.
+The [Apache 2.0 license](LICENSE) covers code. See the [artwork and font notice](public/assets/ARTWORK-NOTICE.md) for separate terms. The README screenshots and brand marks identify their respective products and are separate from the code license.
