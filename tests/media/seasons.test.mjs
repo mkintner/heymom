@@ -53,6 +53,8 @@ test('seasonal homepage', async t => {
       await page.setViewportSize({ width: 1280, height: 720 });
       await page.goto(server.url + '/?theme=' + theme);
       assert.equal(await page.locator('html').getAttribute('data-theme'), theme);
+      assert.match(await page.locator('.intro').innerText(), /Free video calls and screen sharing with Mom/);
+      assert(await page.getByRole('heading', { name: 'Share your screen with Mom' }).isVisible());
       const startButtons = page.getByRole('button', { name: 'Start a FREE Video Call', exact: true });
       assert.equal(await startButtons.count(), 2, theme);
       const donate = page.getByRole('link', { name: 'Donate', exact: true });

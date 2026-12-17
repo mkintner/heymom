@@ -165,7 +165,7 @@ a:hover { color: var(--hm-ink); }
 .hero h1 span { position: relative; color: var(--berry); }
 .hero h1 svg { position: absolute; left: 0; width: 100%; bottom: -.035em; fill: #ff8092; }
 .lede { font: 600 clamp(1.65rem, 2.35vw, 2.15rem)/1.25 var(--font-display); letter-spacing: -.035em; margin-bottom: 10px; }
-.intro { font-size: clamp(1.18rem, 1.6vw, 1.4rem); line-height: 1.4; max-width: 40ch; color: var(--hm-ink-soft); margin-bottom: 25px; }
+.intro { text-wrap: balance; font-size: clamp(1.18rem, 1.6vw, 1.4rem); line-height: 1.4; max-width: 40ch; color: var(--hm-ink-soft); margin-bottom: 25px; }
 .call-app { max-width: 445px; }
 .btn {
   display: inline-flex;
@@ -317,6 +317,14 @@ a:hover { color: var(--hm-ink); }
 .steps li:nth-child(3)::before { background: #cce6d5; }
 .steps h3 { font-size: 1.6rem; }
 .steps p, details p { color: var(--hm-ink-soft); }
+.share-tip { max-width: 58ch; margin: 28px auto 0; }
+.share-tip h3 { font-size: 1.6rem; }
+.share-tip h3::before {
+  content: ""; display: inline-block; width: 1em; height: 1em; margin-right: .35em;
+  vertical-align: -.12em; background: var(--berry);
+  mask: url("/assets/icons/call-share.svg") center/contain no-repeat;
+}
+.share-tip p { color: var(--hm-ink-soft); text-wrap: pretty; margin-bottom: .5em; }
 .steps-cta { margin: 22px 0 0; }
 .privacy-section { background: #eee7f8; }
 .privacy-inner, .faq-inner { display: grid; grid-template-columns: 32% 1fr; column-gap: 5%; }

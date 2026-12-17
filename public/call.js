@@ -1,8 +1,7 @@
-import { createCallMedia } from "./media.js?v=0.6.1";
-
-
-import { bindChatTools, revealChat } from "./chat-tools.js?v=0.6.1";
-import { attachClocks } from "./clocks.js?v=0.6.1";
+import { createCallMedia } from "./media.js?v=0.7.0";
+import { callEmblem, guideMarkup, updateGuide } from "./guide.js?v=0.7.0";
+import { bindChatTools, revealChat } from "./chat-tools.js?v=0.7.0";
+import { attachClocks } from "./clocks.js?v=0.7.0";
 
 const root = document.querySelector("#call-root");
 const form = document.querySelector("#join-form");
@@ -37,6 +36,7 @@ function setJoinError(message) {
 function mount() {
   root.innerHTML = `
     <main class="call-panel" aria-labelledby="call-title">
+      ${callEmblem}
       <div class="call-top">
       <h1 id="call-title" tabindex="-1">Connecting to your call</h1>
       <p data-part="status" role="status"></p>
@@ -49,12 +49,11 @@ function mount() {
       </div>
       </div>
       <div data-part="code-box" hidden>
-        <p>Read this code aloud to the person you want to call.</p>
+        <p>Read these six digits to the person you’re calling.</p>
         <p class="call-code" data-part="code"></p>
         <button type="button" data-action="reissue" hidden>Get a new code</button>
       </div>
       <div data-part="approval" hidden>
-        <p>Someone entered the code. Let them join?</p>
         <div class="call-controls">
           <button type="button" data-action="approve">Connect</button>
           <button type="button" data-action="deny">Decline</button>
@@ -76,7 +75,8 @@ function mount() {
           </div>
           <video class="call-screen" data-part="screen" aria-label="Shared screen" autoplay playsinline muted hidden></video>
           <video class="call-screen" data-part="local-screen" aria-label="Your shared screen" autoplay playsinline muted hidden></video>
-          <p data-part="no-video">Turn on your camera or share your screen.</p>
+          ${guideMarkup}
+          <p data-part="no-video" hidden></p>
         </div>
         <aside class="call-chat" data-part="chat" aria-labelledby="chat-heading" hidden>
           <div class="chat-title">
@@ -98,7 +98,6 @@ function mount() {
       </div>
       <div class="call-controls call-toolbar" role="group" aria-label="Call controls">
         <button type="button" data-action="camera" hidden>Turn camera on</button>
-        <button type="button" data-action="mic" hidden>Enable microphone</button>
         <button type="button" data-action="play" hidden>Play call audio</button>
         <button type="button" data-action="mute" hidden>Mute</button>
         <button type="button" data-action="share" hidden>Share screen</button>
@@ -111,7 +110,8 @@ function mount() {
   `;
   root.hidden = false;
   document.body.dataset.view = "call";
-  root.querySelector("h1").focus();
+  window.scrollTo({ top: 0, behavior: "instant" });
+  root.querySelector("h1").focus({ preventScroll: true });
 }
 
 const part = name => root.querySelector(`[data-part="${name}"]`);
@@ -127,6 +127,14 @@ async function enter(role, code, trigger) {
   entering = true;
   setJoinError("");
   entryButtons.forEach(element => { element.disabled = true; });
+  // Avoid a flash for instant requests. Give slower networks a visible acknowledgement.
+  const progress = setTimeout(() => {
+    root.innerHTML = `<div class="call-panel entering waiting" role="status">${callEmblem}
+      <h1>${role === "host" ? "Getting your code…" : "Joining the call…"}</h1></div>`;
+    root.hidden = false;
+    document.body.dataset.view = "call";
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }, 150);
   try {
     const result = await request(role === "host" ? "rooms" : "rooms/join", {
       method: "POST", body: role === "guest" ? { code } : undefined,
@@ -147,6 +155,7 @@ async function enter(role, code, trigger) {
   } catch (error) {
     const message = entryError(error);
     if (role === "guest") {
+      if (!root.hidden) returnHome(input);
       setJoinError(message);
       input.focus();
     } else {
@@ -158,6 +167,7 @@ async function enter(role, code, trigger) {
     }
   } finally {
     entering = false;
+    clearTimeout(progress);
     entryButtons.forEach(element => { element.disabled = false; });
   }
 }
@@ -184,6 +194,10 @@ function returnHome(trigger) {
 }
 
 if (root && form && input && joinError) {
+  // A held Enter key must not consent to the next prompt as focus moves.
+  root.addEventListener("keydown", event => {
+    if (event.repeat && event.key === "Enter" && event.target.matches("button")) event.preventDefault();
+  });
   input.addEventListener("input", () => setJoinError(""));
   form.addEventListener("submit", event => {
     event.preventDefault();
@@ -200,10 +214,10 @@ if (root && form && input && joinError) {
   });
 }
 
-function member(current, route, body, method = "POST") {
+function member(current, route, body, method = "POST", watch) {
   return request(route, {
     token: current.token, method, body,
-    signal: AbortSignal.any([current.abort.signal, AbortSignal.timeout(8000)]),
+    signal: AbortSignal.any([current.abort.signal, AbortSignal.timeout(8000), ...(watch ? [watch.signal] : [])]),
   });
 }
 
@@ -215,33 +229,42 @@ function render(current) {
   const pending = room.participants.find(person => person.status === "pending")?.participantId;
   const sharer = current.sharer;
   const hasCode = Boolean(current.code && room.codeExpiresAt > Date.now());
-  const heading = active ? "Your call" : "Waiting to connect";
+  const guestWaiting = !active && role === "guest";
+  const approving = !active && busy === "approve";
+  const canShare = typeof navigator.mediaDevices?.getDisplayMedia === "function";
+  const heading = active ? "Your call"
+    : reconnecting ? "Reconnecting…"
+      : guestWaiting || approving ? "Connecting you…"
+        : pending ? "Someone’s here!"
+          : hasCode ? "Your call code" : "Need a new code?";
+  const panel = root.querySelector(".call-panel");
   const title = root.querySelector("h1");
-  if (title.textContent !== heading) {
-    const previousView = title.textContent;
-    say(title, heading);
-    if (previousView === "Waiting to connect" && active) title.focus();
-  }
+  const becomingActive = active && !panel.classList.contains("call-active");
+  say(title, heading);
+  panel.classList.toggle("waiting", guestWaiting || approving || reconnecting);
   say(part("status"), reconnecting ? "Connection lost. Trying to reconnect…"
-    : active ? current.micReady ? connected ? connectionMessage(current) : "Connecting audio…"
-      : "Enable your microphone so you can talk."
-    : role === "guest" ? "Waiting for the person who started the call to let you join."
-      : pending ? "Someone is ready to join."
-        : hasCode ? "Waiting for someone to enter your code."
-          : "Get a new code to invite someone.");
+    : guestWaiting ? "Waiting for the person who started the call to choose Connect. You can stay right here."
+    : approving ? "Stay here while we bring you together."
+    : !active ? pending ? "Someone entered your code. If you know who it is, choose Connect."
+      : hasCode ? "Waiting for them to enter your code…" : "Choose Get a new code and read it to the other person."
+    : !current.micReady ? current.micPending ? "Waiting for microphone access…" : "Turn on your microphone to talk."
+    : !button("play").hidden ? "Choose Play call audio to hear the other person."
+    : current.sharePending === "start" && !mediaState.sharing ? "Choose what to show, then select Share."
+    : connected ? connectionMessage(current, canShare)
+    : current.wasConnected ? "Reconnecting audio…" : "Connecting audio…");
 
-  part("code-box").hidden = active || role !== "host";
+  part("code-box").hidden = active || role !== "host" || Boolean(pending);
   const code = hasCode ? current.code : "";
   part("code").hidden = !hasCode;
   part("code-box").firstElementChild.hidden = !hasCode;
   say(part("code"), code.replace(/^(...)(...)$/, "$1 $2"));
   part("code").setAttribute("aria-label", code ? `Call code: ${[...code.slice(0, 3)].join(" ")}, ${[...code.slice(3)].join(" ")}` : "");
   button("reissue").hidden = Boolean(pending);
-  part("approval").hidden = active || role !== "host" || !pending;
+  part("approval").hidden = active || role !== "host" || !pending || approving;
   for (const action of ["reissue", "approve", "deny"]) {
     button(action).disabled = Boolean(busy || reconnecting);
   }
-  button("mic").hidden = !active || Boolean(current.micReady);
+  button("mic").hidden = !active || Boolean(current.micReady || current.micPending);
   button("mic").disabled = Boolean(current.micPending || reconnecting);
   button("mute").hidden = !active || !current.micReady;
   say(button("mute"), mediaState.muted ? "Unmute" : "Mute");
@@ -253,20 +276,27 @@ function render(current) {
   part("local-camera").hidden = !active || !mediaState.cameraOn;
   part("local-tile").hidden = part("local-camera").hidden;
   part("remote-tile").hidden = part("remote-camera").hidden;
-  const canShare = typeof navigator.mediaDevices?.getDisplayMedia === "function";
   button("share").hidden = !active || !current.micReady || !canShare;
-  say(part("no-video"), canShare ? "Turn on your camera or share your screen." : "Turn on your camera to say hello.");
+  say(part("no-video"), mediaState.muted ? "Choose Unmute when you’re ready to talk."
+    : current.sharePending === "start" ? "Choose a window or tab, then select Share."
+    : "You’re on an audio call.");
   button("share").disabled = Boolean(current.sharePending || current.releasePending || (!mediaState.sharing &&
     (!connected || reconnecting || (sharer && sharer !== role))));
+  button("share").classList.toggle("is-sharing", Boolean(mediaState.sharing));
   say(button("share"), mediaState.sharing ? "Stop sharing" : sharer && sharer !== role
     ? "The other person is sharing" : "Share screen");
-  const panel = root.querySelector(".call-panel");
   panel.classList.toggle("call-active", active);
   part("workspace").hidden = !active;
   part("cameras").hidden = !mediaState.cameraOn && !mediaState.remoteCameraOn;
   part("screen").hidden = !active || !sharer || sharer === role;
   part("local-screen").hidden = !active || !mediaState.sharing;
-  part("no-video").hidden = Boolean(mediaState.cameraOn || mediaState.remoteCameraOn || sharer);
+  updateGuide(current, part, button, say);
+  part("no-video").hidden = Boolean(!part("guide").hidden || mediaState.cameraOn || mediaState.remoteCameraOn || sharer);
+  if (becomingActive) {
+    // Returning from the lower start button or joining on a phone should show the next step immediately.
+    window.scrollTo({ top: 0, behavior: "instant" });
+    button("mic").focus({ preventScroll: true });
+  }
   button("chat").hidden = !active;
   button("fullscreen").hidden = !active || !document.fullscreenEnabled;
   button("send").disabled = !mediaState.chatReady;
@@ -274,11 +304,13 @@ function render(current) {
   current.snapshots?.setReady(mediaState.chatReady, mediaState.sharing || current.sharePending);
 }
 
-function connectionMessage({ mediaState, sharer, role }) {
-  const audio = mediaState.muted ? "Microphone muted." : "Connected.";
+function connectionMessage({ mediaState, sharer, role }, canShare) {
+  const audio = mediaState.muted ? "Microphone muted. Choose Unmute to talk." : "Connected.";
   if (mediaState.sharing) return `${audio} You are sharing your screen.`;
   if (sharer && sharer !== role) return `${audio} Viewing the other person’s screen.`;
-  return audio;
+  if (mediaState.muted) return audio;
+  return canShare ? "Connected. Choose Share screen to show a tab or window."
+    : "Connected. You can watch a shared screen here.";
 }
 
 const timeUp = "Your one-hour call has ended. Start a new video call and share the new code to reconnect.";
@@ -312,6 +344,11 @@ function setDeadline(current, room) {
 function applyRoom(current, room) {
   if (session !== current) return;
   current.room = room;
+  // Fetch only the network configuration on admission. No peer, permission
+  // prompt or media capture until this person chooses Enable microphone.
+  if (room.state === "active" && !current.ice && !current.media) {
+    current.ice = member(current, "ice", undefined, "GET").catch(() => null);
+  }
   setDeadline(current, room);
   const other = current.role === "host" ? "guest" : "host";
   const sharer = room.sharer ? room.sharer === current.participantId ? current.role : other : null;
@@ -327,6 +364,7 @@ function mediaError(current, error) {
   if (session !== current || current.ended) return;
   if (error.name === "NotAllowedError" && part("audio").srcObject && part("audio").paused) {
     button("play").hidden = false;
+    render(current);
     return;
   }
   say(part("error"), "Call audio had a connection problem. Trying to reconnect…");
@@ -343,7 +381,10 @@ async function enableMic(current) {
       throw new DOMException("", "NotSupportedError");
     }
     if (!current.media) {
-      const { iceServers, expiresAt } = await member(current, "ice", undefined, "GET");
+      const cached = await current.ice;
+      current.ice = null;
+      const { iceServers, expiresAt } = cached && (!cached.expiresAt || cached.expiresAt - Date.now() > 60000)
+        ? cached : await member(current, "ice", undefined, "GET");
       current.iceExpiresAt = expiresAt;
       if (session !== current || current.ended) return;
       current.media = createCallMedia({
@@ -355,6 +396,11 @@ async function enableMic(current) {
         claimShare: () => shareLock(current, "claim"),
         releaseShare: () => shareLock(current, "release"),
         onState: state => {
+          if (state.connectionState === "connected" && !current.wasConnected) {
+            current.wasConnected = true;
+            current.watch?.abort();
+          }
+          if (state.cameraOn) current.skipCameraPrompt = true;
           current.mediaState = state;
           if (state.connectionState === "failed") current.needsRestart = true;
           render(current);
@@ -366,12 +412,9 @@ async function enableMic(current) {
     await current.media.start();
     if (session !== current || current.ended) return;
     current.micReady = true;
+    current.watch?.abort();
     if (current.resetPeer && current.role === "guest") current.needsRestart = true;
     current.resetPeer = false;
-    render(current);
-    if (document.activeElement === document.body || document.activeElement === button("mic")) {
-      button("mute").focus();
-    }
   } catch (error) {
     if (session !== current || current.ended) return;
     const message = {
@@ -392,6 +435,7 @@ async function shareLock(current, action) {
   try {
     const room = await member(current, `room/share/${action}`);
     current.releasePending = false;
+    current.watch?.abort();
     applyRoom(current, { ...current.room, sharer: room.sharer });
   } catch (error) {
     if (!error.status || error.status >= 500) current.releasePending = true;
@@ -404,7 +448,7 @@ function sharerNotice(current) {
 }
 
 async function toggleShare(current) {
-  current.sharePending = true;
+  current.sharePending = current.mediaState.sharing ? "stop" : "start";
   say(part("error"), "");
   try {
     const result = current.mediaState.sharing ? current.media.stopShare() : current.media.startShare();
@@ -431,6 +475,7 @@ function resetMedia(current) {
   current.micReady = false;
   current.needsRestart = false;
   current.resetPeer = true;
+  current.wasConnected = false;
   button("play").hidden = true;
   render(current);
 }
@@ -441,7 +486,23 @@ async function poll(current) {
       if (current.releasePending && !current.sharePending) {
         await shareLock(current, "release");
       }
-      const packet = await member(current, `signals?after=${current.cursor}`, undefined, "GET");
+      // While awaiting microphone consent, watch for room changes without
+      // acknowledging the offer. Replay from the last processed cursor on start.
+      const after = current.micReady ? current.cursor : current.seen ?? current.cursor;
+      const revision = current.revision == null ? "" : `&rev=${current.revision}`;
+      const watch = current.watch = new AbortController();
+      let packet;
+      try {
+        packet = await member(current, `signals?after=${after}&watch=1${revision}`, undefined, "GET", watch);
+      } catch (error) {
+        if (watch.signal.aborted) continue;
+        throw error;
+      } finally {
+        current.watch = null;
+      }
+      if (watch.signal.aborted) continue;
+      current.revision = packet.revision;
+      current.seen = packet.cursor;
       if (session !== current || current.ended) return;
       const previous = current.room;
       const recovered = current.reconnecting;
@@ -495,7 +556,8 @@ async function poll(current) {
       current.reconnecting = true;
       render(current);
     }
-    await delay(current.reconnecting ? 1500 : 750);
+    if (current.reconnecting) await delay(1200);
+    else if (current.revision == null) await delay(750); // Older self-hosted server.
   }
 }
 
@@ -638,6 +700,12 @@ function bindControls(current) {
     end(current);
   };
   button("mic").onclick = () => void enableMic(current);
+  button("audio-only").onclick = () => {
+    current.skipCameraPrompt = true;
+    say(part("error"), "");
+    render(current);
+    button("camera").focus({ preventScroll: true });
+  };
   button("mute").onclick = () => current.media.setMuted(!current.mediaState.muted);
   button("camera").onclick = async () => {
     say(part("error"), "");
@@ -648,6 +716,7 @@ function bindControls(current) {
       say(part("error"), error.name === "NotAllowedError"
         ? "Camera access was blocked. Check your browser’s camera permissions and try again."
         : "Couldn’t use the camera. Check that it’s available and try again.");
+      render(current);
     }
   };
   button("share").onclick = () => void toggleShare(current);
@@ -656,6 +725,7 @@ function bindControls(current) {
       await part("audio").play();
       if (session === current && !current.ended) {
         button("play").hidden = true;
+        render(current);
         button("mute").focus();
       }
     } catch {
@@ -667,13 +737,17 @@ function bindControls(current) {
       if (current.busy) return;
       const pending = current.room.participants.find(person => person.status === "pending");
       if (action !== "reissue" && !pending) return;
-      current.busy = true;
+      // A watch can confirm admission before this POST returns. Never
+      // replace a more recent active room with its older approval result.
+      const alreadyAdmitted = () => action === "approve" && current.room.state === "active";
+      current.busy = action;
       say(part("error"), "");
       render(current);
       try {
         const result = await member(current, `room/${action}`,
           pending ? { participantId: pending.participantId } : undefined);
-        if (session !== current || current.ended) return;
+        if (session !== current || current.ended || alreadyAdmitted()) return;
+        current.watch?.abort();
         if (action === "reissue") {
           current.code = result.code;
           current.room.codeExpiresAt = result.codeExpiresAt;
@@ -681,11 +755,12 @@ function bindControls(current) {
           applyRoom(current, result);
           if (action === "deny") {
             say(part("error"), "Request declined. Get a new code to invite someone else.");
-            root.querySelector("h1").focus();
+            window.scrollTo({ top: 0, behavior: "instant" });
+            root.querySelector("h1").focus({ preventScroll: true });
           }
         }
       } catch {
-        if (session === current && !current.ended) {
+        if (session === current && !current.ended && !alreadyAdmitted()) {
           say(part("error"), "Couldn’t update the call. Check your connection and try again.");
         }
       } finally {

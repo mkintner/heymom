@@ -2,7 +2,7 @@
   <a href="https://heymom.me/"><img src="docs/images/heymom-header.svg" width="100%" alt="HeyMom.me"></a>
 </p>
 <p align="center"><strong>Made by <a href="https://cnerd.ai/">CNERD.ai</a>, the team behind <a href="https://heyshow.me/">Hey! Show.Me</a>.</strong><br>
-Talk face to face and share a screen. Free for two people, with no account or download.</p>
+Free video calls and screen sharing with Mom. No sign-up or download.</p>
 
 [![HeyMom.me homepage with Start a FREE Video Call and the six-digit Join call box](docs/images/heymom.jpg)](https://heymom.me/)
 
@@ -49,7 +49,9 @@ Preview links only change the page you open. [Return to today’s design](https:
 1. **Son or daughter** — Open [HeyMom.me](https://heymom.me/), choose **Start a FREE Video Call** and read the six digits to Mom over the phone.
 2. **Mom** — Open the same website, type all six digits and choose **Join call**. Keep any zero at the beginning.
 3. **Son or daughter** — Confirm Mom just asked to join, then choose **Connect**.
-4. **Both of you** — Choose **Enable microphone**, then **Allow**. To see each other, choose **Turn camera on** and allow camera access.
+4. **Both of you** — Follow the arrow to **Enable microphone**. Choose **Allow** if asked. Once you’re connected, choose **Turn camera on** to share video or **Stay on audio** to keep talking without video.
+
+**Share your screen with Mom.** On a computer, choose **Share screen**, pick a tab or window and choose **Share**. Mom sees it automatically, even on her phone. Choose **Stop sharing** to return to the video call.
 
 **During the call** you’ll see each person’s local time on their video. Use **Auto time zone** to choose a different zone or hide your time. Only your current time difference from UTC goes to the other person.
 
@@ -108,7 +110,7 @@ bash -ec '
   cd "$HOME"
   read -rp "Your call website (example: call.example.org): " domain
   if ! command -v git >/dev/null; then apt-get update && apt-get install -y git; fi
-  git -c advice.detachedHead=false clone --depth 1 --branch v0.6.1 https://github.com/mkintner/heymom.git heymom
+  git -c advice.detachedHead=false clone --depth 1 --branch v0.7.0 https://github.com/mkintner/heymom.git heymom
   cd heymom
   bash self-host/install.sh "$domain"
 '

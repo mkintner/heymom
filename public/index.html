@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>HeyMom.me — Talk and share screens with Mom, right in the browser</title>
-  <meta name="description" content="Read Mom a six-digit code, then talk and take turns sharing screens in your browser. Free, nothing to install, no accounts.">
+  <title>HeyMom.me — Free video calls and screen sharing with Mom</title>
+  <meta name="description" content="Make free video calls and share your screen with Mom. Read her a six-digit code to get started. No account or download needed.">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://heymom.me/">
   <meta name="theme-color" content="#fff8f2">
@@ -15,7 +15,7 @@
   <meta property="og:site_name" content="HeyMom.me">
   <meta property="og:url" content="https://heymom.me/">
   <meta property="og:title" content="HeyMom.me — Help Mom from wherever you are">
-  <meta property="og:description" content="One six-digit code. Talk and take turns sharing screens in the browser. Nothing to install.">
+  <meta property="og:description" content="Free video calls and screen sharing with Mom. One six-digit code. No sign-up or download.">
   <meta property="og:image" content="https://heymom.me/assets/social/og-1200x630.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -23,7 +23,7 @@
   <meta property="og:locale" content="en_US">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="HeyMom.me — Help Mom from wherever you are">
-  <meta name="twitter:description" content="One six-digit code. Talk and take turns sharing screens in the browser. Nothing to install.">
+  <meta name="twitter:description" content="Free video calls and screen sharing with Mom. One six-digit code. No sign-up or download.">
   <meta name="twitter:image" content="https://heymom.me/assets/social/og-1200x630.jpg">
   <meta name="twitter:image:alt" content="HeyMom.me — Help Mom from wherever you are. A mother and her adult son smiling as they talk on their laptops.">
 
@@ -33,16 +33,16 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="HeyMom">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/phone-heart-180.png">
-  <link rel="manifest" href="/assets/icons/site.webmanifest?v=0.6.1">
+  <link rel="manifest" href="/assets/icons/site.webmanifest?v=0.7.0">
 
   <link rel="preload" href="/assets/fonts/atkinson-hyperlegible-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/fraunces-600.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/site.css?v=0.6.1">
-  <link rel="stylesheet" href="/call.css?v=0.6.1">
+  <link rel="stylesheet" href="/site.css?v=0.7.0">
+  <link rel="stylesheet" href="/call.css?v=0.7.0">
 
-  <link rel="stylesheet" href="/seasons.css?v=0.6.1">
-  <link rel="stylesheet" href="/studio.css?v=0.6.1">
-  <script type="module" src="/seasons.js?v=0.6.1"></script>
+  <link rel="stylesheet" href="/seasons.css?v=0.7.0">
+  <link rel="stylesheet" href="/studio.css?v=0.7.0">
+  <script type="module" src="/seasons.js?v=0.7.0"></script>
 
   <script type="application/ld+json">
   {
@@ -52,12 +52,12 @@
     "url": "https://heymom.me/",
     "applicationCategory": "CommunicationApplication",
     "operatingSystem": "iOS, Android, Windows, macOS, Linux",
-    "description": "Browser calls with two-way voice and turn-taking screen sharing, joined with a six-digit code.",
-    "softwareVersion": "0.6.1"
+    "description": "Free video calls and screen sharing for two people using a six-digit code.",
+    "softwareVersion": "0.7.0"
   }
   </script>
-  <script type="module" src="/install.js?v=0.6.1"></script>
-  <script type="module" src="/call.js?v=0.6.1"></script>
+  <script type="module" src="/install.js?v=0.7.0"></script>
+  <script type="module" src="/call.js?v=0.7.0"></script>
 </head>
 <body data-view="landing">
   <a class="skip-link" href="#call-app">Skip to start or join a video call</a>
@@ -110,7 +110,7 @@
           <h1 class="greeting seasonal" id="season-title"><em></em> <strong>Mom!</strong></h1>
           <h1 id="hero-title">Hey, <span>Mom!<svg aria-hidden="true" viewBox="0 0 300 24"><path d="M5 20Q118 -6 294 12Q139 8 61 21"/></svg></span></h1>
           <p class="lede">Let’s figure it out together.</p>
-          <p class="intro">Talk and see each other on your phone or computer. Free, with no sign-up or download required.</p>
+          <p class="intro">Free video calls and screen sharing with Mom.<br>No sign-up or download.</p>
 
           <section id="call-app" class="call-app" aria-labelledby="call-app-title" tabindex="-1">
             <h2 id="call-app-title" class="visually-hidden">Start or join a video call</h2>
@@ -232,10 +232,14 @@
           <li>
             <h3>Now say hello!</h3>
             <p><strong>Both of you,</strong> click <strong>Enable microphone</strong>. If your browser asks, click <strong>Allow</strong>.</p>
-            <p>Want to see each other? Each of you can click <strong>Turn camera on</strong> and allow the camera.</p>
+            <p>Follow the arrow to <strong>Turn camera on</strong> and allow camera access, or choose <strong>Stay on audio</strong>.</p>
           </li>
         </ol>
-        <p>Need help finding a setting or reading a message? On a computer, click <strong>Share screen</strong> to look together.</p>
+        <div class="share-tip">
+          <h3>Share your screen with Mom</h3>
+          <p>Show her family photos or find a setting together. On a computer, click <strong>Share screen</strong>, pick a tab or window, then click <strong>Share</strong>. Mom can watch on her phone or computer without clicking anything.</p>
+          <p>Click <strong>Stop sharing</strong> to go back to your video call.</p>
+        </div>
         <p class="steps-cta">
           <button type="button" id="start-call-secondary" class="btn btn-primary" data-action="start-call">Start a FREE Video Call</button>
         </p>
@@ -362,7 +366,7 @@
         <a target="_blank" rel="noopener noreferrer" href="https://github.com/mkintner/heymom">Get HeyMom free on GitHub</a>
         <a target="_blank" rel="noopener noreferrer" href="https://github.com/mkintner/heymom#run-your-own-copy-on-hostinger">Host your own copy</a>
         <a target="_blank" rel="noopener noreferrer" href="https://github.com/mkintner/heyshowme">Hey! Show.Me on GitHub</a>
-        <span class="version">Web app v0.6.1</span>
+        <span class="version">Web app v0.7.0</span>
       </div>
       <p class="hosting">Need a server? <a target="_blank" rel="sponsored noopener noreferrer" href="https://www.hostinger.com?REFERRALCODE=CNERDAI">Get a Hostinger VPS</a>. I may earn a commission if you buy hosting through this link.</p>
     </div>

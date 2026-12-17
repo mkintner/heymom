@@ -79,6 +79,29 @@ function validateSignal({ type, data }, role) {
   }
 }
 
+function counter(value) {
+  const number = Number(value);
+  if (!/^\d+$/.test(value) || !Number.isSafeInteger(number)) throw new HttpError(400, 'bad_request');
+  return number;
+}
+
+function waitForChange(queue, participantId, response, timeout) {
+  // A retry can reach us before the disconnected request's socket closes.
+  // Complete the older request so each participant holds at most one timer.
+  queue.waiters.get(participantId)?.();
+  return new Promise(resolve => {
+    const timer = setTimeout(finish, timeout);
+    function finish() {
+      clearTimeout(timer);
+      response.off('close', finish);
+      queue.waiters.delete(participantId);
+      resolve();
+    }
+    queue.waiters.set(participantId, finish);
+    response.once('close', finish);
+  });
+}
+
 function parseUrls(value, allowed) {
   const urls = (value ?? '').split(',').map(url => url.trim()).filter(Boolean);
   if (urls.some(url => !allowed.test(url))) throw new Error('Invalid ICE server URL configuration');
@@ -154,7 +177,29 @@ export function createHeyMomServer({
   const trustedProxy = socketIp(proxyIp);
   const origin = env.PUBLIC_ORIGIN && new URL(env.PUBLIC_ORIGIN).origin;
   const queues = new Map();
-  rooms.on('room-closed', ({ roomId }) => queues.delete(roomId));
+  const watchMs = Math.min(2500, Number(env.ROOM_RECONNECT_GRACE_MS ?? 90000) / 2);
+  function queueFor(roomId) {
+    if (!queues.has(roomId)) queues.set(roomId, {
+      cursor: 0, dropped: new Map(), rates: new Map(), signals: [],
+      revision: 0, waiters: new Map(),
+    });
+    return queues.get(roomId);
+  }
+  // The revision also catches changes between successive requests, even
+  // before the first offer or candidate advances the signaling cursor.
+  function roomChanged({ roomId }) {
+    const queue = queues.get(roomId);
+    if (!queue) return;
+    queue.revision++;
+    for (const wake of queue.waiters.values()) wake();
+  }
+  for (const event of ['join-requested', 'guest-admitted', 'guest-denied', 'share-changed', 'participant-left']) {
+    rooms.on(event, roomChanged);
+  }
+  rooms.on('room-closed', ({ roomId }) => {
+    roomChanged({ roomId });
+    queues.delete(roomId);
+  });
   rooms.on('participant-left', ({ roomId, participantId }) => {
     const queue = queues.get(roomId);
     if (!queue) return;
@@ -172,7 +217,7 @@ export function createHeyMomServer({
       const path = url.pathname;
       const method = request.method;
       if (path === '/healthz' && method === 'GET') {
-        return json(response, 200, { status: 'ok', version: env.RELEASE_VERSION || '0.6.1' });
+        return json(response, 200, { status: 'ok', version: env.RELEASE_VERSION || '0.7.0' });
       }
       if (!path.startsWith('/api/')) {
         if (method !== 'GET' && method !== 'HEAD') throw new HttpError(405, 'method_not_allowed');
@@ -223,6 +268,7 @@ export function createHeyMomServer({
           break;
         case 'POST /api/room/reissue':
           result = rooms.reissueCode({ credential });
+          roomChanged(member);
           break;
         case 'POST /api/room/leave':
           rooms.leave(credential);
@@ -243,11 +289,7 @@ export function createHeyMomServer({
         case 'POST /api/signals': {
           if (!active) throw new HttpError(403, 'forbidden');
           if (!validateSignal(body, member.role)) throw new HttpError(400, 'invalid_signal');
-          let queue = queues.get(member.roomId);
-          if (!queue) {
-            queue = { cursor: 0, dropped: new Map(), rates: new Map(), signals: [] };
-            queues.set(member.roomId, queue);
-          }
+          const queue = queueFor(member.roomId);
           const now = Date.now();
           let rate = queue.rates.get(member.participantId);
           if (!rate || rate.until <= now) {
@@ -268,21 +310,33 @@ export function createHeyMomServer({
             const oldest = queue.signals.shift();
             queue.dropped.set(oldest.to, oldest.id);
           }
+          queue.waiters.get(peer.participantId)?.();
           result = { ok: true };
           break;
         }
         case 'GET /api/signals': {
-          const raw = url.searchParams.get('after') ?? '0';
-          const after = Number(raw);
-          if (!/^\d+$/.test(raw) || !Number.isSafeInteger(after)) throw new HttpError(400, 'bad_request');
-          const queue = queues.get(member.roomId);
-          const cursor = queue?.cursor ?? 0;
-          const reset = after > cursor || after < (queue?.dropped.get(member.participantId) ?? 0);
-          const signals = active && !reset
-            ? queue?.signals.filter(signal => signal.to === member.participantId && signal.id > after)
-              .map(({ to, ...signal }) => signal) ?? []
+          const params = url.searchParams;
+          const after = counter(params.get('after') ?? '0');
+          const watch = params.get('watch') === '1';
+          const rev = watch && params.has('rev') ? counter(params.get('rev')) : null;
+          const queue = queueFor(member.roomId);
+          let room = view;
+          if (rev === queue.revision && after === queue.cursor) {
+            const timeout = active ? Math.min(watchMs, view.callEndsAt - view.serverNow) : watchMs;
+            await waitForChange(queue, member.participantId, response, timeout);
+            if (response.destroyed) return;
+            // getRoomView authenticates again, enforcing expiry and revocation
+            // before we can return a single signal from the updated queue.
+            room = rooms.getRoomView(credential);
+          }
+          const cursor = queue.cursor;
+          const reset = after > cursor || after < (queue.dropped.get(member.participantId) ?? 0);
+          const signals = room.state === 'active' && room.you.status === 'admitted' && !reset
+            ? queue.signals.filter(signal => signal.to === member.participantId && signal.id > after)
+              .map(({ to, ...signal }) => signal)
             : [];
-          result = { room: view, cursor, signals, reset };
+          result = { room, cursor, signals, reset };
+          if (watch) result.revision = queue.revision;
           break;
         }
         default:

@@ -83,7 +83,7 @@ const $ = selector => document.querySelector(selector);
 const preview = new URLSearchParams(location.search).get('theme');
 const root = document.documentElement;
 const art = $('#season-art');
-const fields = [$('.lede'), $('.intro'), ...document.querySelectorAll('#note p')];
+const fields = [$('.lede'), ...document.querySelectorAll('#note p')];
 const original = fields.map(el => el.textContent);
 const color = $('meta[name="theme-color"]');
 const originalColor = color.content;
@@ -103,7 +103,7 @@ function updateSeason() {
   color.content = holiday?.color || originalColor;
   root.style.setProperty('--scene-art', holiday ? 'url("/assets/seasons/' + key + '-small.webp")' : 'none');
   root.style.setProperty('--greeting', holiday ? '"' + holiday.title + ' Mom!"' : '"Hey, Mom!"');
-  const copy = holiday ? [holiday.line, 'Free video calls. No sign-up or download.', ...holiday.letter] : original;
+  const copy = holiday ? [holiday.line, ...holiday.letter] : original;
   fields.forEach((el,i) => { el.textContent = copy[i]; });
   if (holiday) {
     $('.greeting em').textContent = holiday.title;

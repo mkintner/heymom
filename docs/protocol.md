@@ -19,6 +19,7 @@ credentials in memory and pairing codes out of URLs. Responses use JSON and
 | GET /api/ice | Admitted bearer in active room | `{iceServers,expiresAt}` |
 | POST /api/signals | Admitted bearer in active room, `{type,data}` | `{ok:true}` |
 | GET /api/signals?after=0 | Bearer | `{room,cursor,signals,reset}` |
+| GET /api/signals?after=0&watch=1 | Bearer, optional `rev` | `{room,cursor,signals,reset,revision}` |
 | GET /healthz | Empty | `{status:"ok",version}` |
 
 Room views contain `roomId`, `state` (waiting, pending, active or closed),
@@ -41,12 +42,24 @@ Signal types are `offer` and `answer` (matching RTCSessionDescriptionInit),
 `candidate` (RTCIceCandidateInit), and `restart` (null, guest to host).
 The host initiates negotiation. Each delivered signal has `id`, `type`,
 `data`, and `from` (sender participant ID). Read in order, then acknowledge
-by supplying the returned cursor in the next poll. Poll about every 750 ms
-with one outstanding poll. Retry a network failure with the previous cursor.
+by supplying the returned cursor in the next poll. Retry a network failure
+with the last successfully processed cursor.
 The room snapshot also serves as the heartbeat and conveys lifecycle changes.
 If `reset` is true, discard the old peer connection and coordinate fresh
 negotiation. A changed peer ID also requires fresh negotiation. The server
 retains up to 128 messages per room and limits publishing to 160 messages per participant per 10 seconds, and a process restart ends existing rooms.
+
+For fast updates, request `/api/signals?after=0&watch=1` for an immediate
+snapshot. Send the next request as soon as you process the response, using
+`after` for the signal cursor and `rev` for the returned room `revision`.
+Both are nonnegative integers. Keep one request open per participant.
+If both values are current, the server waits up to 2.5 seconds. A message
+for this participant or a room change such as a join or approval wakes the
+request immediately. A change between requests also returns immediately.
+The server checks membership again before replying. A second watch from
+the same participant completes the previous wait. Without `watch=1`, the
+server returns immediately without a revision. Older clients and clients
+that receive no revision can poll about every 750 ms.
 
 Claim sharing after the browser grants capture and before attaching the screen
 track. Stop sending and release on native stop, explicit stop, or attachment
@@ -71,7 +84,7 @@ Transport errors also include `bad_request`,
 Run `node server.mjs` on Node 22. Serve static assets from `public/`.
 Set `PUBLIC_ORIGIN` to the exact public origin behind a TLS proxy.
 `HOST` defaults to 0.0.0.0, `PORT` to 8080, and `RELEASE_VERSION` to
-0.6.1. Set `TRUST_CF_CONNECTING_IP=1` and `TRUSTED_PROXY_IP` to the exact
+0.7.0. Set `TRUST_CF_CONNECTING_IP=1` and `TRUSTED_PROXY_IP` to the exact
 reverse proxy address seen by the Node socket. Enable this only for restricted
 ingress through a proxy that overwrites CF-Connecting-IP. Other connections
 are limited by their socket address. IPv6 clients share a rate-limit bucket

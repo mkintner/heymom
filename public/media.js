@@ -139,10 +139,10 @@ export function createCallMedia({
       if (closed) return;
       const data = peer.localDescription.toJSON();
       await sendSignal({ type: data.type, data });
-      for (const signal of candidates) {
-        if (closed) break;
-        await sendSignal(signal);
-      }
+      // The description reached the server. Independent network candidates
+      // can now travel together instead of costing one round trip per address.
+      localCandidates = undefined;
+      if (!closed) await Promise.all(candidates.map(candidate => sendSignal(candidate)));
     } finally {
       localCandidates = undefined;
     }

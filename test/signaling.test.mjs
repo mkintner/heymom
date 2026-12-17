@@ -14,15 +14,17 @@ async function start(t, env = {}) {
   await once(server, 'listening');
   t.after(() => new Promise(resolve => server.close(resolve)));
   const base = `http://127.0.0.1:${server.address().port}`;
-  return async function request(path, { method = 'GET', user, body, origin, clientIp } = {}) {
+  async function request(path, { method = 'GET', user, body, origin, clientIp, signal } = {}) {
     const headers = {};
     if (user) headers.authorization = `Bearer ${user.credential}`;
     if (body !== undefined) headers['content-type'] = 'application/json';
     if (origin) headers.origin = origin;
     if (clientIp) headers['cf-connecting-ip'] = clientIp;
-    const response = await fetch(base + path, { method, headers, body: JSON.stringify(body) });
+    const response = await fetch(base + path, { method, headers, signal, body: JSON.stringify(body) });
     return { status: response.status, headers: response.headers, body: await response.json() };
-  };
+  }
+  request.server = server;
+  return request;
 }
 
 async function pair(request) {
@@ -42,6 +44,103 @@ function approve(request, host, guest) {
 }
 
 const offer = { type: 'offer', data: { type: 'offer', sdp: 'test-offer' } };
+
+function watch(request, user, { cursor = 0, revision } = {}, signal) {
+  const rev = revision === undefined ? '' : '&rev=' + revision;
+  return request('/api/signals?watch=1&after=' + cursor + rev, { user, signal });
+}
+
+// Make the change only once the server is holding the request. No sleep or
+// assumptions about the order in which different sockets receive data.
+async function duringWatch(request, user, last, change) {
+  const arrived = once(request.server, 'request');
+  const pending = watch(request, user, last, AbortSignal.timeout(1500));
+  const [, response] = await arrived;
+  assert.equal(response.writableEnded, false);
+  await change();
+  return pending;
+}
+
+test('watches wake for requests, approval, signals, sharing and hangup', async t => {
+  const request = await start(t);
+  const { body: { host, code } } = await request('/api/rooms', { method: 'POST' });
+  const initial = (await watch(request, host)).body;
+  assert.equal(initial.revision, 0);
+  assert.equal(initial.room.state, 'waiting');
+  assert.equal('revision' in (await request('/api/signals', { user: host })).body, false);
+  let guest;
+  const pending = await duringWatch(request, host, initial, async () => {
+    const joined = await request('/api/rooms/join', { method: 'POST', body: { code } });
+    guest = joined.body.guest;
+  });
+  assert.equal(pending.body.room.state, 'pending');
+  assert.ok(pending.body.revision > initial.revision);
+  const first = (await watch(request, guest)).body;
+  const accepted = await duringWatch(request, guest, first, () => approve(request, host, guest));
+  assert.equal(accepted.body.room.you.status, 'admitted');
+  assert.equal(accepted.body.room.state, 'active');
+  const send = () => request('/api/signals', { method: 'POST', user: host, body: offer });
+  const received = await duringWatch(request, guest, accepted.body, send);
+  assert.deepEqual(received.body.signals, [{ id: 1, ...offer, from: host.participantId }]);
+  assert.equal(received.body.cursor, 1);
+  assert.equal(received.body.revision, accepted.body.revision);
+  const sharing = await duringWatch(request, guest, received.body, () =>
+    request('/api/room/share/claim', { user: host, method: 'POST' }));
+  assert.equal(sharing.body.room.sharer, host.participantId);
+  const ended = await duringWatch(request, guest, sharing.body, () =>
+    request('/api/room/leave', { user: host, method: 'POST' }));
+  assert.equal(ended.status, 401);
+  assert.deepEqual(ended.body, { error: 'unauthorized' });
+});
+
+test('watches handle revocation, reissue, changes between polls and invalid revisions', async t => {
+  const request = await start(t);
+  const { host, guest } = await pair(request);
+  const before = (await watch(request, host)).body;
+  const denied = await duringWatch(request, guest, before, () => request('/api/room/deny', {
+    method: 'POST', user: host, body: { participantId: guest.participantId },
+  }));
+  assert.equal(denied.status, 401);
+  const missed = await watch(request, host, before, AbortSignal.timeout(1500));
+  assert.equal(missed.body.room.state, 'waiting');
+  assert.ok(missed.body.revision > before.revision);
+  const fresh = await duringWatch(request, host, missed.body, () =>
+    request('/api/room/reissue', { method: 'POST', user: host }));
+  assert.ok(fresh.body.room.codeExpiresAt);
+  assert.ok(fresh.body.revision > missed.body.revision);
+  for (const revision of ['', '-1', 'abc', '9007199254740992']) {
+    assert.equal((await watch(request, host, { revision })).status, 400);
+  }
+});
+
+test('overlapping watches finish the older request, and aborts allow a new heartbeat', async t => {
+  const request = await start(t, { ROOM_RECONNECT_GRACE_MS: '1600' });
+  const { host } = await pair(request);
+  const initial = (await watch(request, host)).body;
+  const cancel = new AbortController();
+  let replacement;
+  const older = await duringWatch(request, host, initial, () => {
+    replacement = watch(request, host, initial, cancel.signal);
+  });
+  assert.deepEqual(older.body, initial);
+  cancel.abort();
+  await assert.rejects(replacement, { name: 'AbortError' });
+  const since = Date.now();
+  const heartbeat = await watch(request, host, initial);
+  assert.deepEqual(heartbeat.body, initial);
+  assert.ok(Date.now() - since >= 700);
+});
+
+test('expiry revokes the pending watch without returning a stale room', async t => {
+  const request = await start(t, { ROOM_CALL_TTL_MS: '350' });
+  const { host, guest } = await pair(request);
+  await approve(request, host, guest);
+  const initial = (await watch(request, guest)).body;
+  assert.equal(initial.room.state, 'active');
+  const expired = await watch(request, guest, initial, AbortSignal.timeout(1500));
+  assert.equal(expired.status, 401);
+  assert.deepEqual(expired.body, { error: 'unauthorized' });
+});
 
 test('admission, room routing, polling replay, and hangup', async t => {
   const request = await start(t);
