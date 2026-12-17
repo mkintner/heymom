@@ -53,6 +53,8 @@ test('seasonal homepage', async t => {
       await page.setViewportSize({ width: 1280, height: 720 });
       await page.goto(server.url + '/?theme=' + theme);
       assert.equal(await page.locator('html').getAttribute('data-theme'), theme);
+      const startButtons = page.getByRole('button', { name: 'Start a FREE Video Call', exact: true });
+      assert.equal(await startButtons.count(), 2, theme);
       const donate = page.getByRole('link', { name: 'Donate', exact: true });
       assert(await donate.evaluate(a => getComputedStyle(a).color !== getComputedStyle(a).backgroundColor), theme);
       if (theme === 'classic') {
@@ -68,6 +70,12 @@ test('seasonal homepage', async t => {
         await page.evaluate(() => document.fonts.ready);
         const label = theme + ' at ' + width + 'px';
         assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), label);
+        assert(await startButtons.evaluateAll(buttons => buttons.every(button => {
+          const text = [...button.childNodes].find(node => node.nodeType === Node.TEXT_NODE && node.textContent.trim());
+          const range = document.createRange();
+          range.selectNodeContents(text);
+          return range.getClientRects().length === 1 && button.scrollWidth <= button.clientWidth;
+        })), label + ' start button text fits on one line');
         for (const id of ['#start-call', '#join-code', '#join-submit']) {
           const rect = await page.locator(id).boundingBox();
           assert(rect && rect.x >= 0 && rect.x + rect.width <= width + 0.5, label + ' ' + id);

@@ -1,8 +1,8 @@
-import { createCallMedia } from "./media.js?v=0.6.0";
+import { createCallMedia } from "./media.js?v=0.6.1";
 
 
-import { bindChatTools, revealChat } from "./chat-tools.js?v=0.6.0";
-import { attachClocks } from "./clocks.js?v=0.6.0";
+import { bindChatTools, revealChat } from "./chat-tools.js?v=0.6.1";
+import { attachClocks } from "./clocks.js?v=0.6.1";
 
 const root = document.querySelector("#call-root");
 const form = document.querySelector("#join-form");

@@ -363,6 +363,7 @@ summary:hover { color: var(--berry); }
 @media (max-width: 380px) {
   .nav-list { gap: 4vw; font-size: 1rem; }
   .lede { font-size: 1.4rem; }
+  .entry-start .btn { gap: 8px; padding-inline: 10px; }
   #join-code { font-size: 1.6rem; }
 }
 body[data-view="call"] #landing,

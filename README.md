@@ -4,10 +4,10 @@
 <p align="center"><strong>Made by <a href="https://cnerd.ai/">CNERD.ai</a>, the team behind <a href="https://heyshow.me/">Hey! Show.Me</a>.</strong><br>
 Talk face to face and share a screen. Free for two people, with no account or download.</p>
 
-[![HeyMom.me homepage with Start a video call and the six-digit Join call box](docs/images/heymom.jpg)](https://heymom.me/)
+[![HeyMom.me homepage with Start a FREE Video Call and the six-digit Join call box](docs/images/heymom.jpg)](https://heymom.me/)
 
 <p align="center">
-  <a href="https://heymom.me/"><img src="docs/images/start-call.svg" width="308" alt="Start a video call"></a>
+  <a href="https://heymom.me/"><img src="docs/images/start-call.svg" width="308" alt="Start a FREE Video Call"></a>
 </p>
 <p align="center"><a href="#how-to-call-mom">Make a call</a> · <a href="#install-on-a-phone-or-computer">Install the app</a> · <a href="#run-your-own-copy-on-hostinger">Host your own copy</a> · <a href="#help-improve-heymom">Contribute</a> · <a href="#meet-the-makers">Meet the makers</a></p>
 
@@ -46,7 +46,7 @@ Preview links only change the page you open. [Return to today’s design](https:
 
 ## How to call Mom
 
-1. **Son or daughter** — Open [HeyMom.me](https://heymom.me/), choose **Start a video call** and read the six digits to Mom over the phone.
+1. **Son or daughter** — Open [HeyMom.me](https://heymom.me/), choose **Start a FREE Video Call** and read the six digits to Mom over the phone.
 2. **Mom** — Open the same website, type all six digits and choose **Join call**. Keep any zero at the beginning.
 3. **Son or daughter** — Confirm Mom just asked to join, then choose **Connect**.
 4. **Both of you** — Choose **Enable microphone**, then **Allow**. To see each other, choose **Turn camera on** and allow camera access.
@@ -108,7 +108,7 @@ bash -ec '
   cd "$HOME"
   read -rp "Your call website (example: call.example.org): " domain
   if ! command -v git >/dev/null; then apt-get update && apt-get install -y git; fi
-  git -c advice.detachedHead=false clone --depth 1 --branch v0.6.0 https://github.com/mkintner/heymom.git heymom
+  git -c advice.detachedHead=false clone --depth 1 --branch v0.6.1 https://github.com/mkintner/heymom.git heymom
   cd heymom
   bash self-host/install.sh "$domain"
 '
@@ -118,7 +118,7 @@ The [installer](self-host/install.sh) checks the address and ports, creates a pr
 
 ### 5. Try a call
 
-Open the new HTTPS address on a computer using Wi-Fi and a phone using mobile data. **Use your new address on both devices.** Start a video call, join with the code and connect. Check sound both ways, then try video and screen sharing. The installer checks the website and relay listener. This call tests whether the two networks can reach each other.
+Open the new HTTPS address on a computer using Wi-Fi and a phone using mobile data. **Use your new address on both devices.** On one device, choose **Start a FREE Video Call**. On the other, enter the code and choose **Join call**. Choose **Connect** on the first device. Check sound both ways, then try video and screen sharing. The installer checks the website and relay listener. This call tests whether the two networks can reach each other.
 
 <details>
 <summary>Setup help, restarts and other Linux servers</summary>
