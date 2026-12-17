@@ -1,5 +1,7 @@
 # Help improve HeyMom.me
 
+[Try HeyMom.me](https://heymom.me/) · [Read the setup guide](README.md#run-your-own-copy-on-hostinger) · [Meet the makers](README.md#meet-the-makers)
+
 A good first contribution can be one clearer sentence, a keyboard fix or a better way to explain camera permissions. Keep the first call easy for someone who has never shared a screen.
 
 ## Share an idea or report a problem
@@ -32,7 +34,7 @@ For browser changes, install Google Chrome and run these checks too.
 
 ```sh
 npm ci --prefix tests/media
-node --test qa/privacy/ui.test.mjs tests/media/install.test.mjs
+node --test qa/privacy/ui.test.mjs tests/media/install.test.mjs tests/media/seasons.test.mjs
 ```
 
 Check desktop and phone layouts for visible labels, readable text and keyboard access. For call changes, try joining, declining, ending the call and releasing the microphone and camera. Describe any checks you could not run.
@@ -43,4 +45,7 @@ Commit your changes and push the branch to your fork. On GitHub select **Compare
 
 The [Apache 2.0 license](LICENSE) applies to code contributions. Check the [artwork and font notice](public/assets/ARTWORK-NOTICE.md) before reusing artwork. The company and product logos in the README identify the makers and remain their respective owners’ marks.
 
-For self-hosting, use the [Hostinger setup guide](README.md#run-your-own-copy-on-hostinger). The root Compose file assumes you already operate your own HTTPS proxy and call relay.
+## Related guides
+
+- **Host HeyMom yourself.** Start with the [Hostinger setup guide](README.md#run-your-own-copy-on-hostinger). The root Compose file assumes you already operate your own HTTPS proxy and call relay.
+- **Add live support to a business website.** [CNERD.ai](https://cnerd.ai/) also makes [Hey! Show.Me](https://heyshow.me/). Its [public GitHub project](https://github.com/mkintner/heyshowme) includes a [guide to website and desktop integrations](https://github.com/mkintner/heyshowme/blob/main/docs/integrations.md).

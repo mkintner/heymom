@@ -1,4 +1,4 @@
-import { createCallMedia } from "./media.js?v=0.3.3";
+import { createCallMedia } from "./media.js?v=0.5.0";
 
 
 const root = document.querySelector("#call-root");

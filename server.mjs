@@ -172,7 +172,7 @@ export function createHeyMomServer({
       const path = url.pathname;
       const method = request.method;
       if (path === '/healthz' && method === 'GET') {
-        return json(response, 200, { status: 'ok', version: env.RELEASE_VERSION || '0.3.3' });
+        return json(response, 200, { status: 'ok', version: env.RELEASE_VERSION || '0.5.0' });
       }
       if (!path.startsWith('/api/')) {
         if (method !== 'GET' && method !== 'HEAD') throw new HttpError(405, 'method_not_allowed');

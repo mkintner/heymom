@@ -9,7 +9,32 @@ Talk face to face and share a screen. Free for two people, with no account or do
 <p align="center">
   <a href="https://heymom.me/"><img src="docs/images/start-call.svg" width="308" alt="Start Your Own Call"></a>
 </p>
-<p align="center"><a href="#how-to-call-mom">Make a call</a> · <a href="#install-on-a-phone-or-computer">Install the app</a> · <a href="#run-your-own-copy-on-hostinger">Host your own copy</a> · <a href="#help-improve-heymom">Contribute</a></p>
+<p align="center"><a href="#how-to-call-mom">Make a call</a> · <a href="#install-on-a-phone-or-computer">Install the app</a> · <a href="#run-your-own-copy-on-hostinger">Host your own copy</a> · <a href="#help-improve-heymom">Contribute</a> · <a href="#meet-the-makers">Meet the makers</a></p>
+
+<details>
+<summary><strong>Preview all four seasonal cards and the classic homepage</strong></summary>
+
+
+The homepage changes with the date on your device. Open **For Mom** to read a little letter. At Christmas, try tapping the snow globe. Use the pause button to stop the animation, or turn on reduced motion in your device settings.
+
+<p align="center">
+  <a href="https://heymom.me/?theme=christmas"><img src="docs/images/christmas.jpg" width="49%" alt="Christmas preview"></a>
+  <a href="https://heymom.me/?theme=newyear"><img src="docs/images/newyear.jpg" width="49%" alt="New Year preview"></a>
+  <a href="https://heymom.me/?theme=valentine"><img src="docs/images/valentine.jpg" width="49%" alt="Valentine’s Day preview"></a>
+  <a href="https://heymom.me/?theme=mothers"><img src="docs/images/mothers.jpg" width="49%" alt="Mother’s Day preview"></a>
+</p>
+
+| Preview | When it appears |
+| --- | --- |
+| [Christmas](https://heymom.me/?theme=christmas) | December 1–26 |
+| [New Year](https://heymom.me/?theme=newyear) | December 27–January 31 |
+| [Valentine’s Day](https://heymom.me/?theme=valentine) | February 1–14 |
+| [Mother’s Day](https://heymom.me/?theme=mothers) | May 1 through the second Sunday in May |
+| [Classic HeyMom](https://heymom.me/?theme=classic) | All other dates |
+
+Preview links only change the page you open. [Return to today’s design](https://heymom.me/).
+
+</details>
 
 ## How to call Mom
 
@@ -22,13 +47,15 @@ Talk face to face and share a screen. Free for two people, with no account or do
 
 ## Install on a phone or computer
 
-Open your HeyMom website and choose **Install** at the top right. Confirm if prompted or follow the instructions below How it works. This optional web app needs an internet connection.
+Open [HeyMom.me](https://heymom.me/) or your own copy and choose **Install** at the top right. Confirm if prompted or follow the [steps for your device](https://heymom.me/#install-guide). This optional web app needs an internet connection.
 
 - **iPhone or iPad** — In Safari, tap Share (sometimes under the three dots), then Add to Home Screen. Enable Open as Web App if shown and tap Add.
 - **Android** — In Chrome, tap Install HeyMom when offered, or use the three-dot menu and choose Add to Home screen or Install and create shortcut, then Install.
 - **Computer** — In Chrome, click the install icon at the right of the address bar and confirm. In Safari on a Mac, choose File, Add to Dock, then Add.
 
 Look for the heart with a white phone. Keep the call open while talking. To show your own screen, use a computer. You can watch a computer’s shared screen on a phone.
+
+<a name="self-host"></a>
 
 ## Run your own copy on Hostinger
 
@@ -67,7 +94,7 @@ bash -ec '
   cd "$HOME"
   read -rp "Your call website (example: call.example.org): " domain
   if ! command -v git >/dev/null; then apt-get update && apt-get install -y git; fi
-  git -c advice.detachedHead=false clone --depth 1 --branch v0.3.3 https://github.com/mkintner/heymom.git heymom
+  git -c advice.detachedHead=false clone --depth 1 --branch v0.5.0 https://github.com/mkintner/heymom.git heymom
   cd heymom
   bash self-host/install.sh "$domain"
 '
@@ -94,7 +121,7 @@ Open the new HTTPS address on a computer using Wi-Fi and a phone using mobile da
 
 Know a simpler way to explain a step? Found a button that’s hard to use on a phone? Feedback, documentation, accessibility improvements and code are all welcome.
 
-[**Share an idea or report a bug**](https://github.com/mkintner/heymom/issues/new) · [**Fork the project**](https://github.com/mkintner/heymom/fork) · [**Send a pull request**](CONTRIBUTING.md)
+[**Share an idea or report a bug**](https://github.com/mkintner/heymom/issues/new) · [**Fork the project**](https://github.com/mkintner/heymom/fork) · [**Send a pull request**](CONTRIBUTING.md#send-a-pull-request)
 
 The [contributor guide](CONTRIBUTING.md) walks you through running HeyMom locally, testing a change and sending it for review. Please keep real call codes, personal details and private logs out of public posts.
 
@@ -112,7 +139,9 @@ That same idea is at the heart of [Hey! Show.Me](https://heyshow.me/). It lets c
 
 [![Explore Hey! Show.Me live video support](docs/images/heyshow.jpg)](https://heyshow.me/)
 
-<p align="center"><a href="https://heyshow.me/"><strong>Explore Hey! Show.Me →</strong></a> &nbsp; · &nbsp; <a href="https://cnerd.ai/"><strong>Visit CNERD.ai →</strong></a></p>
+<p align="center"><a href="https://heyshow.me/"><strong>Explore Hey! Show.Me</strong></a> · <a href="https://github.com/mkintner/heyshowme"><strong>Hey! Show.Me on GitHub</strong></a> · <a href="https://cnerd.ai/"><strong>Visit CNERD.ai</strong></a></p>
+
+Want to add live help to your website? Follow the [website widget guide](https://heyshow.me/widget-guide), browse the [Hey! Show.Me documentation](https://github.com/mkintner/heyshowme/blob/main/docs/README.md) or [contact CNERD.ai](https://cnerd.ai/contact/).
 
 ## License
 

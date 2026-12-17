@@ -33,12 +33,15 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="HeyMom">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/phone-heart-180.png">
-  <link rel="manifest" href="/assets/icons/site.webmanifest?v=0.3.3">
+  <link rel="manifest" href="/assets/icons/site.webmanifest?v=0.5.0">
 
   <link rel="preload" href="/assets/fonts/atkinson-hyperlegible-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/fraunces-600.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/site.css?v=0.3.3">
-  <link rel="stylesheet" href="/call.css?v=0.3.3">
+  <link rel="stylesheet" href="/site.css?v=0.5.0">
+  <link rel="stylesheet" href="/call.css?v=0.5.0">
+
+  <link rel="stylesheet" href="/seasons.css?v=0.5.0">
+  <script type="module" src="/seasons.js?v=0.5.0"></script>
 
   <script type="application/ld+json">
   {
@@ -49,11 +52,11 @@
     "applicationCategory": "CommunicationApplication",
     "operatingSystem": "iOS, Android, Windows, macOS, Linux",
     "description": "Browser calls with two-way voice and turn-taking screen sharing, joined with a six-digit code.",
-    "softwareVersion": "0.3.3"
+    "softwareVersion": "0.5.0"
   }
   </script>
-  <script type="module" src="/install.js?v=0.3.3"></script>
-  <script type="module" src="/call.js?v=0.3.3"></script>
+  <script type="module" src="/install.js?v=0.5.0"></script>
+  <script type="module" src="/call.js?v=0.5.0"></script>
 </head>
 <body data-view="landing">
   <a class="skip-link" href="#call-app">Skip to start or join a call</a>
@@ -72,6 +75,12 @@
           <li><a href="#how-it-works">How it works</a></li>
           <li><a href="#privacy">Privacy</a></li>
           <li><a href="#questions">Questions</a></li>
+          <li class="seasonal"><button type="button" id="season-letter" popovertarget="note">
+            <svg width="26" height="21" aria-hidden="true" viewBox="0 0 28 22">
+              <rect x="1" y="2" width="26" height="18" rx="3" fill="none" stroke="currentColor" stroke-width="1.7"/>
+              <path d="M2 4l12 9L26 4" stroke="currentColor" fill="none" stroke-width="1.7"/>
+              <path d="M14 17C1 8 12 5 14 10c2-5 13-2 0 7" fill="currentColor"/>
+            </svg>For Mom</button></li>
         </ul>
       </nav>
       <a class="install-link" id="install" href="#install-guide">
@@ -85,8 +94,19 @@
 
   <main id="landing">
     <section class="hero" aria-labelledby="hero-title">
+      <div class="scene seasonal">
+        <img id="season-art" alt="" fetchpriority="high">
+        <canvas aria-hidden="true" id="atmosphere"></canvas>
+        <button type="button" id="shake-globe" aria-label="Shake the snow globe" title="Shake the snow globe" hidden></button>
+        <button type="button" class="motion" hidden aria-label="Pause animation">
+          <svg width="18" height="18" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <path d="M5 3h3v14H5zm7 0h3v14h-3z"/><path d="M5 3v14l12-7z"/>
+          </svg>
+        </button>
+      </div>
       <div class="wrap hero-grid">
         <div class="hero-copy">
+          <h1 class="greeting seasonal" id="season-title"><em></em> <strong>Mom!</strong></h1>
           <h1 id="hero-title">Hey, <span>Mom!<svg aria-hidden="true" viewBox="0 0 300 24"><path d="M5 20Q118 -6 294 12Q139 8 61 21"/></svg></span></h1>
           <p class="lede">Let’s figure it out together.</p>
           <p class="intro">Talk and see each other on your phone or computer. Free, with no sign-up or download required.</p>
@@ -121,10 +141,10 @@
 
         <figure class="album" aria-label="A mother and son smiling at each other on a laptop call">
           <div class="print mom">
-            <div class="photo"><img src="/assets/hero/hero-desktop-1200.jpg" srcset="/assets/hero/hero-desktop-800.webp 800w, /assets/hero/hero-desktop-1200.webp 1200w, /assets/hero/hero-desktop-1600.webp 1600w, /assets/hero/hero-desktop-2400.webp 2400w" sizes="(min-width: 920px) min(52vw, 690px), 90vw" alt="Mom laughing at her kitchen table" fetchpriority="high"></div>
+            <div class="photo"><img loading="lazy" src="/assets/hero/hero-desktop-1200.jpg" srcset="/assets/hero/hero-desktop-800.webp 800w, /assets/hero/hero-desktop-1200.webp 1200w, /assets/hero/hero-desktop-1600.webp 1600w, /assets/hero/hero-desktop-2400.webp 2400w" sizes="(min-width: 920px) min(52vw, 690px), 90vw" alt="Mom laughing at her kitchen table"></div>
           </div>
           <div class="print son">
-            <div class="photo"><img src="/assets/hero/hero-desktop-1200.jpg" srcset="/assets/hero/hero-desktop-800.webp 800w, /assets/hero/hero-desktop-1200.webp 1200w, /assets/hero/hero-desktop-1600.webp 1600w, /assets/hero/hero-desktop-2400.webp 2400w" sizes="(min-width: 920px) min(52vw, 690px), 90vw" alt="Her son smiling back from his desk"></div>
+            <div class="photo"><img loading="lazy" src="/assets/hero/hero-desktop-1200.jpg" srcset="/assets/hero/hero-desktop-800.webp 800w, /assets/hero/hero-desktop-1200.webp 1200w, /assets/hero/hero-desktop-1600.webp 1600w, /assets/hero/hero-desktop-2400.webp 2400w" sizes="(min-width: 920px) min(52vw, 690px), 90vw" alt="Her son smiling back from his desk"></div>
           </div>
           <svg class="doodles" viewBox="0 0 600 500" aria-hidden="true">
             <path class="thread" d="M180 66C282 -7 333 155 388 64C434 -12 339 -10 334 44C307 -34 216 54 361 93Q401 104 487 94"/>
@@ -135,15 +155,15 @@
             <svg aria-hidden="true" viewBox="0 0 100 94"><path d="M50 86C-36 35 22 -17 50 18C78 -17 136 35 50 86Z" fill="#ee466d" stroke="white" stroke-width="6"/><path d="M20 32Q22 23 31 22" stroke="#ffabb9" fill="none" stroke-width="6" stroke-linecap="round"/></svg>
             <span>For Mom</span>
           </button>
-          <div id="note" popover>
-            <button type="button" popovertarget="note" popovertargetaction="hide" aria-label="Close note">×</button>
-            <span aria-hidden="true">♥</span>
-            <h2>Dear Mom,</h2>
-            <p>Remember how many times you held my hand and showed me how?</p>
-            <p>Now it’s my turn. Even from miles away.</p>
-            <strong>Love you, Mom.</strong>
-          </div>
         </figure>
+        <div id="note" popover>
+          <button type="button" popovertarget="note" popovertargetaction="hide" aria-label="Close note">×</button>
+          <span aria-hidden="true">♥</span>
+          <h2>Dear Mom,</h2>
+          <p>Remember how many times you held my hand and showed me how?</p>
+          <p>Now it’s my turn. Even from miles away.</p>
+          <strong>Love you, Mom.</strong>
+        </div>
       </div>
       <svg class="landscape" viewBox="0 0 1440 210" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
         <defs>
@@ -191,6 +211,12 @@
 
     <section id="how-it-works" class="section steps-section" aria-labelledby="how-title">
       <div class="wrap">
+        <svg class="seasonal filigree" viewBox="0 0 246 44" aria-hidden="true">
+          <g fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M1 28c28 0 40-22 70-15 13 3 20 10 16 15-6 7-20-7-7-10 10-2 15 5 24 5M245 28c-28 0-40-22-70-15-13 3-20 10-16 15 6 7 20-7 7-10-10-2-15 5-24 5"/>
+          </g>
+          <path fill="currentColor" d="M123 38C92 16 114 4 123 17C132 4 154 16 123 38M51 10Q62 8 62 0Q62 8 72 10Q62 10 62 20Q62 10 51 10M174 10Q184 8 184 0Q184 8 195 10Q184 10 184 20Q184 10 174 10"/>
+        </svg>
         <h2 id="how-title">How it works, step by step</h2>
         <ol class="steps">
           <li>
@@ -315,11 +341,11 @@
   <footer class="site-footer">
     <div class="wrap footer-inner">
       <div>
-        <p>HeyMom.me is made by <a target="_blank" rel="noopener noreferrer" href="https://cnerd.ai/">CNERD.ai</a>, the developers of <a target="_blank" rel="noopener noreferrer" href="https://heyshow.me/">HeyShow.me</a>.</p>
-        <p class="source"><a target="_blank" rel="noopener noreferrer" href="https://github.com/mkintner/heymom">Open-source HeyMom.me on GitHub</a> · <a target="_blank" rel="noopener noreferrer" href="https://github.com/mkintner/heymom#self-host">Host your own copy</a></p>
+        <p>HeyMom.me is made by <a target="_blank" rel="noopener noreferrer" href="https://cnerd.ai/">CNERD.ai</a>, the developers of <a target="_blank" rel="noopener noreferrer" href="https://heyshow.me/">Hey! Show.Me</a>. <a target="_blank" rel="noopener noreferrer" href="https://github.com/mkintner/heyshowme">Hey! Show.Me on GitHub</a></p>
+        <p class="source"><a target="_blank" rel="noopener noreferrer" href="https://github.com/mkintner/heymom">Open-source HeyMom.me on GitHub</a> · <a target="_blank" rel="noopener noreferrer" href="https://github.com/mkintner/heymom#run-your-own-copy-on-hostinger">Host your own copy</a></p>
         <p class="hosting">Need a server? <a target="_blank" rel="sponsored noopener noreferrer" href="https://www.hostinger.com?REFERRALCODE=CNERDAI">Get a Hostinger VPS</a>. I may earn a commission if you buy hosting through this link.</p>
       </div>
-      <p class="version">Web app v0.3.3</p>
+      <p class="version">Web app v0.5.0</p>
     </div>
   </footer>
 </body>
