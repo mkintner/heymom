@@ -1,15 +1,15 @@
 <p align="center">
   <a href="https://heymom.me/"><img src="docs/images/heymom-header.svg" width="100%" alt="HeyMom.me"></a>
 </p>
-<p align="center"><strong>Made by <a href="https://cnerd.ai/">CNERD.ai</a>, the team behind <a href="https://heyshow.me/">Hey! Show.Me</a>.</strong><br>
-Free video calls and screen sharing with Mom. No sign-up or download.</p>
+<p align="center"><strong>Free video calls and screen sharing with Mom. No sign-up or download.</strong><br>
+Supported by <a href="https://cnerd.ai/"><strong>CNERD.ai</strong></a> and <a href="https://heyshow.me/"><strong>HeyShow.me</strong></a></p>
 
 [![HeyMom.me homepage with Start a FREE Video Call and the six-digit Join call box](docs/images/heymom.jpg)](https://heymom.me/)
 
 <p align="center">
   <a href="https://heymom.me/"><img src="docs/images/start-call.svg" width="308" alt="Start a FREE Video Call"></a>
 </p>
-<p align="center"><a href="#how-to-call-mom">Make a call</a> · <a href="#install-on-a-phone-or-computer">Install the app</a> · <a href="#run-your-own-copy-on-hostinger">Host your own copy</a> · <a href="#help-improve-heymom">Contribute</a> · <a href="#meet-the-makers">Meet the makers</a></p>
+<p align="center"><a href="#how-to-call-mom">Make a call</a> · <a href="#install-on-a-phone-or-computer">Install the app</a> · <a href="#run-your-own-copy-on-hostinger">Host your own copy</a> · <a href="#help-improve-heymom">Contribute</a> · <a href="#meet-the-makers">Supporters</a> · <a href="#license">License</a></p>
 
 <details>
 <summary><strong>Preview all eight seasonal cards and the classic homepage</strong></summary>
@@ -55,11 +55,13 @@ Preview links only change the page you open. [Return to today’s design](https:
 
 **During the call** you’ll see each person’s local time on their video. Use **Auto time zone** to choose a different zone or hide your time. Only your current time difference from UTC goes to the other person.
 
-**Chat** opens when a message arrives. Choose **Snapshot** to capture a screen or window on a supported computer. On a phone, choose a screenshot you saved. Review the image for private details before clicking **Send snapshot**.
+**Chat** opens when a message arrives. If you’re sharing your screen, choose **Stop sharing** before taking a snapshot. Choose **Snapshot** to capture a screen or window on a supported computer. On a phone, choose a screenshot you saved. Review the image for private details before clicking **Send snapshot**.
 
-**Calls end one hour after you click Connect.** Both people see the countdown. For more time together, start another call and share the new code.
+**Calls last up to one hour from the moment you click Connect.** Both people see the countdown. For more time together, start another call and share the new code.
 
 **Unknown caller?** Choose **Decline**, then **Get a new code**. Call the person back using a number you already know. If you already connected, choose **End call**. Never share your screen, passwords or bank details with an unexpected caller.
+
+**Privacy.** HeyMom doesn’t record calls. The [privacy section on HeyMom.me](https://heymom.me/#privacy) explains the visit and call statistics collected on the official site. The self-hosted code here does not include that reporting system.
 
 ## Install on a phone or computer
 
@@ -110,13 +112,15 @@ bash -ec '
   cd "$HOME"
   read -rp "Your call website (example: call.example.org): " domain
   if ! command -v git >/dev/null; then apt-get update && apt-get install -y git; fi
-  git -c advice.detachedHead=false clone --depth 1 --branch v0.7.0 https://github.com/mkintner/heymom.git heymom
+  git -c advice.detachedHead=false clone --depth 1 --branch v0.7.0+docs.1 https://github.com/mkintner/heymom.git heymom
   cd heymom
   bash self-host/install.sh "$domain"
 '
 ```
 
 The [installer](self-host/install.sh) checks the address and ports, creates a private relay key, builds HeyMom and starts HTTPS and the call relay. It leaves DNS and firewall settings to you.
+
+This copy runs the v0.7.0 app and includes the [project credits](NOTICE) and [license](LICENSE). The `+docs.1` tag updates the documentation and packaging without changing how calls work.
 
 ### 5. Try a call
 
@@ -141,6 +145,8 @@ Know a simpler way to explain a step? Found a button that’s hard to use on a p
 
 The [contributor guide](CONTRIBUTING.md) walks you through running HeyMom locally, testing a change and sending it for review. Please keep real call codes, personal details and private logs out of public posts.
 
+For developers, the [HTTP protocol](docs/protocol.md) explains how the browsers connect. The [room guide](docs/rooms.md) covers codes, approval and time limits. The [privacy checks](qa/privacy/GATE.md) cover consent, isolation and ending a call.
+
 ## Meet the makers
 
 <p align="center">
@@ -149,11 +155,11 @@ The [contributor guide](CONTRIBUTING.md) walks you through running HeyMom locall
   <a href="https://heyshow.me/"><img src="docs/images/heyshow-logo.svg" width="43%" alt="Hey! Show.Me"></a>
 </p>
 
-At [CNERD.ai](https://cnerd.ai/), we built HeyMom around a question families ask all the time. **“Can you show me what you see?”** A shared screen makes it easier to find a setting or figure out a confusing message together.
+[CNERD.ai](https://cnerd.ai/) built [HeyMom.me](https://heymom.me/) around a question families ask all the time. **“Can you show me what you see?”** A shared screen makes it easier to find a setting or figure out a confusing message together.
 
 We love moms, so we made HeyMom free and open source. You can [support development through the CNERD.ai shop](https://cnerd.ai/shop/donate?app=heymom).
 
-That same idea is at the heart of [Hey! Show.Me](https://heyshow.me/). It lets customers reach your team by chat, video or screen sharing right on your website.
+That same idea is at the heart of [Hey! Show.Me](https://heyshow.me/), CNERD.ai’s live support product for businesses. It lets customers reach your team by chat, video or screen sharing right on your website.
 
 [![Explore Hey! Show.Me live video support](docs/images/heyshow.jpg)](https://heyshow.me/)
 
@@ -163,4 +169,8 @@ Want to add live help to your website? Follow the [website widget guide](https:/
 
 ## License
 
-The [Apache 2.0 license](LICENSE) covers code. See the [artwork and font notice](public/assets/ARTWORK-NOTICE.md) for separate terms. The README screenshots and brand marks identify their respective products and are separate from the code license.
+**Code.** The [Apache License 2.0](LICENSE) lets you run, modify and distribute HeyMom’s code, including commercially. You can keep changes private. If you distribute a copy, include the license. Mark changed files prominently, retain relevant notices in distributed source and carry forward the applicable [NOTICE](NOTICE) credits as described in section 4.
+
+**Names, artwork and fonts.** You can run this release with its included artwork. For a separately branded service, use your own name and visuals. See the [artwork and font notice](public/assets/ARTWORK-NOTICE.md) for the separate terms, including the font licenses. Linking to Hey! Show.Me does not license that product.
+
+**Want to credit the project?** A link is welcome and optional. For example, “Based on [HeyMom.me](https://heymom.me/), developed by [CNERD.ai](https://cnerd.ai/), the team behind [Hey! Show.Me](https://heyshow.me/).” This credit identifies the original project and does not imply endorsement of a fork.

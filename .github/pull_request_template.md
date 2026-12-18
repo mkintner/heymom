@@ -9,3 +9,7 @@
 ## Privacy and accessibility
 
 <!-- Mention any changes to permissions, data handling, keyboard access or screen readers. Remove private information from examples, screenshots and logs. -->
+
+## Credits for new material
+
+<!-- For third-party code, fonts or images, link the source and license. See CONTRIBUTING.md and public/assets/ARTWORK-NOTICE.md. -->

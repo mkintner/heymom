@@ -1,5 +1,7 @@
 # HeyMom HTTP protocol
 
+[HeyMom.me](../README.md) · [Room lifecycle](rooms.md) · [Privacy checks](../qa/privacy/GATE.md)
+
 All calls use the same origin. POST bodies use JSON. Empty POST actions may omit
 the body. Member routes require `Authorization: Bearer <credential>`. Keep
 credentials in memory and pairing codes out of URLs. Responses use JSON and
@@ -15,7 +17,7 @@ credentials in memory and pairing codes out of URLs. Responses use JSON and
 | POST /api/room/reissue | Host bearer | `{code,codeExpiresAt}` |
 | POST /api/room/leave | Bearer | `{ok:true}` |
 | POST /api/room/share/claim | Admitted bearer in active room | `{sharer}` |
-| POST /api/room/share/release | Bearer | `{sharer}` |
+| POST /api/room/share/release | Admitted bearer | `{sharer}` |
 | GET /api/ice | Admitted bearer in active room | `{iceServers,expiresAt}` |
 | POST /api/signals | Admitted bearer in active room, `{type,data}` | `{ok:true}` |
 | GET /api/signals?after=0 | Bearer | `{room,cursor,signals,reset}` |
@@ -24,7 +26,7 @@ credentials in memory and pairing codes out of URLs. Responses use JSON and
 
 Room views contain `roomId`, `state` (waiting, pending, active or closed),
 `participants` (each with `participantId`, `role`, and `status`),
-`you` (the bearer’s participant record), `sharer` (participant ID or null), and host-only `codeExpiresAt`. Times
+`you` (the bearer’s participant record), `sharer` (participant ID or null), and host-only `codeExpiresAt`. The host also sees `waitingUntil` while the room is waiting. Times
 are Unix milliseconds. Poll during waiting, approval and during the call.
 Only the host may approve a pending guest. Denial or withdrawal revokes the
 pending guest’s credential. Either admitted participant hanging up ends the room
@@ -71,8 +73,8 @@ the slot. A transient polling failure keeps membership and the slot alive.
 Errors are `{error}` with `retryAfterMs` and Retry-After when rate limited.
 Room errors include `invalid_code`, `rate_limited`, `capacity`,
 `room_full`, `unauthorized`, `forbidden`, `share_busy`, `not_pending`
-and `room_closed`. Wrong, expired, used and closed pairing codes receive the
-same `invalid_code` response. The first successful join consumes the code,
+and `room_closed`. Send the join code as a JSON string. A numeric value returns `bad_request`.
+Wrong, expired, used and closed pairing codes receive the same `invalid_code` response. The first successful join consumes the code,
 including while the guest awaits approval. If the join response is lost, ask
 the host to decline the pending request and issue a fresh code.
 Poll throughout the call to maintain the participant’s 90-second reconnect
@@ -81,7 +83,7 @@ Transport errors also include `bad_request`,
 `invalid_signal`, `payload_too_large`, `unsupported_media_type`,
 `method_not_allowed`, `not_found` and `internal_error`.
 
-Run `node server.mjs` on Node 22. Serve static assets from `public/`.
+Run `node server.mjs` on Node.js 22.13 or newer. Serve static assets from `public/`.
 Set `PUBLIC_ORIGIN` to the exact public origin behind a TLS proxy.
 `HOST` defaults to 0.0.0.0, `PORT` to 8080, and `RELEASE_VERSION` to
 0.7.0. Set `TRUST_CF_CONNECTING_IP=1` and `TRUSTED_PROXY_IP` to the exact

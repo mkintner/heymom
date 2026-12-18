@@ -1,11 +1,29 @@
-# HeyMom.me artwork and branding notice
+# HeyMom.me artwork and branding
 
-This notice covers the files under `public/assets/` (except `fonts/`), `public/favicon.ico` and `art/`. That includes the hero photography, the social preview, the HeyMom.me wordmark and mark, the icons and the brand sheet.
+[HeyMom.me](https://heymom.me/) is supported by [CNERD.ai](https://cnerd.ai/) and [Hey! Show.Me](https://heyshow.me/). See the [original project credits](../../NOTICE) and the [code license](../../LICENSE).
 
-- **Separate from the code license.** These files are **not** covered by the Apache-2.0 license that applies to this repository's source code.
-- **Permitted use.** They are provided for use with this HeyMom.me release. That includes running and self-hosting the site included in this repository, unmodified or with the changes needed to deploy it. No other rights are granted, including any trademark rights in the HeyMom.me name, wordmark or mark.
-- **AI-generated photography.** The hero photographs (`hero/`, `social/`, and the photographic parts of `art/masters/`) were generated with an AI image tool (Codex CLI `image_gen`; see `art/PROVENANCE.md`). They show fictional people, not real individuals. No copyright is claimed here in that AI-generated raster output.
-- **Fonts.** The files in `fonts/` are Fraunces and Atkinson Hyperlegible, each licensed under the SIL Open Font License 1.1 (`fonts/OFL-Fraunces.txt`, `fonts/OFL-AtkinsonHyperlegible.txt`). They are subset and instanced web versions. Neither license declares a Reserved Font Name, so the original family names are kept. Redistribution must include those license files. The outlined wordmark is derived from Fraunces under the same OFL terms.
-- **Seasonal illustrations.** The eight scenes in `seasons/` were created with OpenAI image generation. They depict fictional families. No copyright is claimed in that AI-generated raster output.
-- **Seasonal lettering.** Great Vibes is distributed under the SIL Open Font License 1.1. Keep `fonts/OFL-GreatVibes.txt` with the font.
-- **Product logos.** CNERD.ai and Hey! Show.Me logos identify the developers and their work. The code license grants no trademark rights.
+## Running this release
+
+The artwork in `public/assets/` and `public/favicon.ico` is provided for use with this HeyMom.me release, including self-hosting it as supplied or with the changes needed to deploy it. The Apache-2.0 license for the code does not cover these visual assets. No additional rights are granted here. The font licenses below apply separately.
+
+## Names and logos
+
+The [brand files](brand/) identify HeyMom.me, CNERD.ai and Hey! Show.Me. The [README screenshots and brand marks](../../docs/images/) identify their respective products and are separate from the code license. Section 6 of the Apache License allows customary descriptions of the project's origin and reproduction of the NOTICE contents. It does not grant a general trademark license.
+
+For a separate service, use your own name, icons, images and social previews. Credit the original project without implying that its supporters endorse your version. For other uses of the branding, [contact CNERD.ai](https://cnerd.ai/contact/).
+
+## Images
+
+The [homepage photographs](hero/), the photographic elements of the [social preview](social/) and the eight [seasonal scenes](seasons/) were generated with OpenAI image tools and depict fictional families. This project claims no copyright in the AI-generated raster output itself.
+
+## Fonts
+
+The web fonts use the SIL Open Font License 1.1. Keep the corresponding copyright and license text with each font you redistribute.
+
+| Font | Included license |
+| --- | --- |
+| Fraunces, including the outlined HeyMom.me wordmark derived from it | [OFL-Fraunces.txt](fonts/OFL-Fraunces.txt) |
+| Atkinson Hyperlegible | [OFL-AtkinsonHyperlegible.txt](fonts/OFL-AtkinsonHyperlegible.txt) |
+| Great Vibes | [OFL-GreatVibes.txt](fonts/OFL-GreatVibes.txt) |
+
+The Fraunces and Atkinson Hyperlegible files are subset and instanced web versions. Their supplied licenses do not declare Reserved Font Names.

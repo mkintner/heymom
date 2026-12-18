@@ -1,6 +1,7 @@
 **
 !server.mjs
 !LICENSE
+!NOTICE
 !rooms.mjs
 !public/**/*.html
 !public/**/*.css

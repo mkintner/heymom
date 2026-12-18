@@ -54,6 +54,12 @@ test('installation, footer links and a phone viewing a shared screen', async t =
   const links = await phone.page.locator('footer a').all();
   assert.equal(links.length, 7);
   const destinations = await Promise.all(links.map(link => link.getAttribute('href')));
+  for (const [url, name] of [['https://cnerd.ai/', 'CNERD.ai'], ['https://heyshow.me/', 'Hey! Show.Me']]) {
+    const logo = phone.page.locator(`footer a[href="${url}"] img`);
+    assert.equal(await logo.getAttribute('alt'), name);
+    assert(await logo.isVisible());
+    assert(await logo.evaluate(img => img.complete && img.naturalWidth > 0));
+  }
   assert(destinations.includes('https://cnerd.ai/shop/donate?app=heymom'));
   assert(destinations.includes('https://github.com/mkintner/heyshowme'));
   assert(destinations.includes('https://github.com/mkintner/heymom#run-your-own-copy-on-hostinger'));
