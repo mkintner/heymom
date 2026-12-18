@@ -3,6 +3,23 @@ set -euo pipefail
 cd "$(dirname "$0")"
 umask 077
 die() { echo "$*" >&2; exit 1; }
+# v0.8.0 operator consent. No files, network calls or service changes before acceptance.
+cat <<'TERMS'
+HeyMom.me Attribution License 1.0 | v0.8.0
+Keep visible, clickable links to https://cnerd.ai/ and https://heyshow.me/
+where people start or join calls, even if you rename the app or charge for it.
+Keep the license, release record and linked credits with copies.
+Review ../LICENSE and ../RELEASE.md or open ../public/credits.html
+https://github.com/mkintner/heymom/blob/v0.8.0/LICENSE
+https://github.com/mkintner/heymom/blob/v0.8.0/RELEASE.md
+TERMS
+answer=${HEYMOM_ACCEPT_LICENSE:-}
+if [[ -z "$answer" ]]; then
+  read -r -p 'Type ACCEPT to agree as operator, or press Enter to cancel: ' answer || die "Installation cancelled."
+  [[ "$answer" == ACCEPT ]] || die "Installation cancelled."
+else
+  [[ "$answer" == '0.8.0/1.0' ]] || die "Incorrect release or license version."
+fi
 [[ $EUID == 0 ]] || die "Run as root on a dedicated Linux VPS."
 for tool in docker openssl getent ip curl ss; do
   command -v "$tool" >/dev/null || die "Install $tool first."
@@ -20,6 +37,7 @@ ip -4 -o addr show scope global | awk '{split($4,a,"/"); print a[1]}' | grep -Fx
 [[ -z $(ss -H -lntu 'sport = :80 or sport = :443 or sport = :3478 or ( sport >= :55000 and sport <= :55063 )') ]] ||
   die "A required port is occupied. Use a fresh VPS."
 mkdir -m 700 private
+printf 'Accepted HeyMom.me v0.8.0 Attribution License 1.0 %s\n' "$(date -u +%FT%TZ)" > private/license-acceptance.txt
 secret=$(openssl rand -hex 32)
 printf 'DOMAIN=%s\nTURN_SECRET=%s\n' "$domain" "$secret" > .env
 cat > private/turnserver.conf <<CONFIG

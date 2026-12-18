@@ -1,7 +1,7 @@
-import { createCallMedia } from "./media.js?v=0.7.0";
-import { callEmblem, guideMarkup, updateGuide } from "./guide.js?v=0.7.0";
-import { bindChatTools, revealChat } from "./chat-tools.js?v=0.7.0";
-import { attachClocks } from "./clocks.js?v=0.7.0";
+import { createCallMedia } from "./media.js?v=0.8.0";
+import { callEmblem, guideMarkup, updateGuide } from "./guide.js?v=0.8.0";
+import { bindChatTools, revealChat } from "./chat-tools.js?v=0.8.0";
+import { attachClocks } from "./clocks.js?v=0.8.0";
 
 const root = document.querySelector("#call-root");
 const form = document.querySelector("#join-form");

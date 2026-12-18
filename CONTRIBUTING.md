@@ -47,7 +47,7 @@ Check desktop and phone layouts for visible labels, readable text and keyboard a
 
 Commit your changes and push the branch to your fork. On GitHub select **Compare &amp; pull request** and choose **mkintner/heymom** and **main** as the destination. Explain the benefit, include test results and link any related issue. Maintainers can review and discuss your changes before merging.
 
-Submit only work you have the right to contribute. Section 5 of the [Apache License 2.0](LICENSE) covers contributions intentionally submitted for inclusion, unless you state otherwise or a separate agreement applies. For third-party material, identify its source and license so reviewers can check compatibility.
+Submit only work you have the right to contribute. By submitting new original material for inclusion you agree to license it to the project and downstream recipients under the [HeyMom.me Attribution License 1.0](LICENSE). Identify the rights holder and supply a public notice contact authorized for the [release record](RELEASE.md). Do not submit personal contact details. Earlier [Apache-licensed code](LICENSE-APACHE-2.0) retains its terms. For third-party material, identify its source and license so reviewers can check compatibility.
 
 Preserve relevant credits in [NOTICE](NOTICE) and read the [artwork and font notice](public/assets/ARTWORK-NOTICE.md) before changing visual assets. The supporter logos identify the original project.
 

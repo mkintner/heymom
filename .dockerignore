@@ -2,6 +2,8 @@
 !server.mjs
 !LICENSE
 !NOTICE
+!LICENSE-APACHE-2.0
+!RELEASE.md
 !rooms.mjs
 !public/**/*.html
 !public/**/*.css

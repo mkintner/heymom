@@ -52,7 +52,7 @@ test('installation, footer links and a phone viewing a shared screen', async t =
   await phone.page.setViewportSize({ width: 360, height: 740 });
   await phone.page.evaluate(() => Object.defineProperty(navigator.mediaDevices, 'getDisplayMedia', { value: undefined }));
   const links = await phone.page.locator('footer a').all();
-  assert.equal(links.length, 7);
+  assert.equal(links.length, 8);
   const destinations = await Promise.all(links.map(link => link.getAttribute('href')));
   for (const [url, name] of [['https://cnerd.ai/', 'CNERD.ai'], ['https://heyshow.me/', 'Hey! Show.Me']]) {
     const logo = phone.page.locator(`footer a[href="${url}"] img`);
@@ -67,6 +67,18 @@ test('installation, footer links and a phone viewing a shared screen', async t =
     assert.equal(await link.getAttribute('target'), '_blank');
     assert.match(await link.getAttribute('rel'), /noopener/);
   }
+  const credits = await browser.newPage({viewport: {width: 320, height: 720}});
+  assert(destinations.includes('/credits.html'));
+  await credits.goto(server.url + '/credits.html');
+  for (const url of ['https://cnerd.ai/', 'https://heyshow.me/']) {
+    const link = credits.locator('header a[href="' + url + '"]');
+    assert(await link.isVisible());
+    await link.click({trial: true});
+  }
+  assert(await credits.evaluate(() => document.documentElement.scrollWidth === innerWidth));
+  assert.match(await credits.locator('#license').innerText(), /HeyMom.me Attribution License 1.0/);
+  assert.match(await credits.locator('#release').innerText(), /0.8.0/);
+  await credits.close();
   await admit(host, phone);
   assert(await phone.page.isHidden('#install'));
   await enableMic(host);

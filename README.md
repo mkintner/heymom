@@ -103,7 +103,9 @@ Keep your SSH access rule. If you use a [Hostinger firewall](https://www.hosting
 | Connect callers on different networks | TCP and UDP | 3478 |
 | Carry the call when a direct connection fails | UDP | 55000–55063 |
 
-### 4. Paste this once
+### 4. Review the terms and paste this once
+
+**For operators.** Read the [license](LICENSE) and [release record](RELEASE.md). Keep both clickable links to [CNERD.ai](https://cnerd.ai/) and [HeyShow.me](https://heyshow.me/) on every call entry screen, including on rebranded and commercial installations using covered material. The default footer already includes them. Type **ACCEPT** in the installer to agree or press Enter to cancel. Callers have no extra step.
 
 In **VPS → Manage → Overview**, open [Web Console](https://www.hostinger.com/support/how-to-use-the-web-console-in-hostinger/) as root. Copy the whole command below. When it asks, enter your own web address, such as `call.example.org`, without `https://` or a slash.
 
@@ -112,7 +114,7 @@ bash -ec '
   cd "$HOME"
   read -rp "Your call website (example: call.example.org): " domain
   if ! command -v git >/dev/null; then apt-get update && apt-get install -y git; fi
-  git -c advice.detachedHead=false clone --depth 1 --branch v0.7.0+docs.1 https://github.com/mkintner/heymom.git heymom
+  git -c advice.detachedHead=false clone --depth 1 --branch v0.8.0 https://github.com/mkintner/heymom.git heymom
   cd heymom
   bash self-host/install.sh "$domain"
 '
@@ -120,7 +122,7 @@ bash -ec '
 
 The [installer](self-host/install.sh) checks the address and ports, creates a private relay key, builds HeyMom and starts HTTPS and the call relay. It leaves DNS and firewall settings to you.
 
-This copy runs the v0.7.0 app and includes the [project credits](NOTICE) and [license](LICENSE). The `+docs.1` tag updates the documentation and packaging without changing how calls work.
+The installer records acceptance locally in `self-host/private/license-acceptance.txt`. For unattended deployment only, an authorized operator who has reviewed and accepted these exact terms can set `HEYMOM_ACCEPT_LICENSE=0.8.0/1.0` for this invocation. Review terms again before upgrading or building manually.
 
 ### 5. Try a call
 
@@ -157,7 +159,7 @@ For developers, the [HTTP protocol](docs/protocol.md) explains how the browsers 
 
 [CNERD.ai](https://cnerd.ai/) built [HeyMom.me](https://heymom.me/) around a question families ask all the time. **“Can you show me what you see?”** A shared screen makes it easier to find a setting or figure out a confusing message together.
 
-We love moms, so we made HeyMom free and open source. You can [support development through the CNERD.ai shop](https://cnerd.ai/shop/donate?app=heymom).
+We love moms, so we made HeyMom free to use and its source available. You can [support development through the CNERD.ai shop](https://cnerd.ai/shop/donate?app=heymom).
 
 That same idea is at the heart of [Hey! Show.Me](https://heyshow.me/), CNERD.ai’s live support product for businesses. It lets customers reach your team by chat, video or screen sharing right on your website.
 
@@ -169,8 +171,8 @@ Want to add live help to your website? Follow the [website widget guide](https:/
 
 ## License
 
-**Code.** The [Apache License 2.0](LICENSE) lets you run, modify and distribute HeyMom’s code, including commercially. You can keep changes private. If you distribute a copy, include the license. Mark changed files prominently, retain relevant notices in distributed source and carry forward the applicable [NOTICE](NOTICE) credits as described in section 4.
+**Free to use, with required attribution for covered versions.** The [HeyMom.me Attribution License 1.0](LICENSE) applies to the new material identified in the [v0.8.0 release record](RELEASE.md). You can host, modify and sell a covered version and keep your changes private. Keep both links visible and clickable, including in renamed forks and embedded services. Include the license, release record and [HTML credits](public/credits.html) in packages and both links in source READMEs. Sections 4 through 7 cover placement, APIs and redistribution.
 
-**Names, artwork and fonts.** You can run this release with its included artwork. For a separately branded service, use your own name and visuals. See the [artwork and font notice](public/assets/ARTWORK-NOTICE.md) for the separate terms, including the font licenses. Linking to Hey! Show.Me does not license that product.
+> Based on HeyMom.me, developed by [CNERD.ai](https://cnerd.ai/), the team behind [HeyShow.me](https://heyshow.me/).
 
-**Want to credit the project?** A link is welcome and optional. For example, “Based on [HeyMom.me](https://heymom.me/), developed by [CNERD.ai](https://cnerd.ai/), the team behind [Hey! Show.Me](https://heyshow.me/).” This credit identifies the original project and does not imply endorsement of a fork.
+Earlier code remains available under [Apache 2.0](LICENSE-APACHE-2.0) with its [notices](NOTICE). The new terms do not restrict independent rights to that code. [Artwork, marks and fonts](public/assets/ARTWORK-NOTICE.md) have separate terms. Credit describes the original project and does not imply endorsement of your installation.
