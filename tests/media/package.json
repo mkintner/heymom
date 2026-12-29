@@ -1,0 +1,19 @@
+{
+  "name": "heymom-media-tests",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Browser media integration tests for HeyMom.me (audio, screen share, ICE/TURN, recovery, capture cleanup).",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "test": "node --test --test-concurrency=1 media.test.mjs",
+    "test:direct": "HEYMOM_MEDIA_SKIP_RELAY=1 node --test --test-concurrency=1 media.test.mjs",
+    "turn:up": "node turn.mjs up",
+    "turn:down": "node turn.mjs down"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0"
+  }
+}

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 320 92" width="320" height="92" role="img"><title>Hey! Show.Me</title>
+<rect x="1" y="1" width="318" height="90" rx="18" fill="white" stroke="#dce0ed" stroke-width="2"/><svg x="33" y="22" width="48" height="48" viewBox="0 0 984 984">
+  <rect x="12" y="12" width="960" height="960" rx="138" fill="#2347BF"/>
+  <path fill="#FFFFFF" fill-rule="evenodd" d="M176 248 H270 Q303 248 303 281 V426 H469 V282 Q469 248 503 248 H593 Q627 248 627 282 V720 Q627 755 592 755 H503 Q469 755 469 720 V568 H307 V720 Q307 755 273 755 H181 Q147 755 147 721 L144 283 Q144 248 176 248 Z M718 244 H796 C824 244 841 263 837 290 L812 526 C810 548 796 573 768 573 H744 C715 573 701 550 698 527 L677 292 C674 265 690 244 718 244 Z M754 601 A75 75 0 1 1 754 751 A75 75 0 1 1 754 601 Z"/>
+</svg><text x="94" y="55" fill="#101933" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="27" letter-spacing="-1">Hey! Show.Me</text>
+</svg>
